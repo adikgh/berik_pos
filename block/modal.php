@@ -41,7 +41,7 @@
 <? endif ?>
 
 <!-- Сайттан (QR меню / жеке кабинет) келген жаңа тапсырыс хабары. Стилі: assets/css/notify.css, логикасы: assets/js/notify.js -->
-<? if (!empty($user_id)): ?>
+<? if (!empty($user_id) && empty($posm)): ?>
 	<div class="onn_box" data-cid="<?=(int)@$company?>" data-life="10">
 		<!-- Windows хабарламасына рұқсат (тек https-те шығады) -->
 		<div class="onn_perm dsp_n">
