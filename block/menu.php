@@ -104,7 +104,6 @@
 		/* «Фотоларды көрсету»: тағам батырмаларында фото (әдепкі өшік, әр құрылғыда өзі сақталады) */
 		.kph_img{ display: none; }
 		html.kph_on .kph_img{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; margin: 0 0 8px; background: #eef2f6; }
-		html.kph_on body.posm .hup_rcbi > div:first-child:has(.kph_img){ display: block; }
 		.acc_menu .kph_tg{ cursor: pointer; position: relative; display: flex; align-items: center; }
 		.acc_menu .kph_tg .menu_cih{ width: auto; flex: 1; }
 		.kph_tg input{ position: absolute; opacity: 0; pointer-events: none; }

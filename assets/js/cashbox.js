@@ -1271,9 +1271,9 @@ $(document).ready(function() {
    window.addEventListener('scroll', hide, true)
 })();
 
-// Компьютер: себеттегі тауардың санын карточкада көрсету (телефондағыдай). Телефонда posm.js өзі істейді.
+// Себеттегі тауардың санын карточкада көрсету
 jQuery(function ($) {
-   if ($('body').hasClass('posm') || !$('.hup_rcb').length || !$('.cash_bl1').length) return
+   if (!$('.hup_rcb').length || !$('.cash_bl1').length) return
    function sync() {
       var qn = {}
       $('.cash_bl1 .uc_ui').each(function () {
