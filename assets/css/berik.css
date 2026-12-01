@@ -706,6 +706,32 @@ body{ background: #f6f7f5; }
 .pay_mix .pay_mix_i{ margin-top: 10px; }
 .pay_mix_rest{ margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--bp-blue); }
 .pay_mix_rest.pay_mix_over{ color: var(--bp-red, #dc2626); }
+/* Аралас төлемдегі RED бөлігі: үстеме және жалпы сома */
+.mix_red_info{ margin-top: 10px; padding: 10px 14px; background: #fff4ec; border-radius: 10px; font-size: 15px; font-weight: 600; color: #d9480f; }
+.mix_red_info.dsp_n{ display: none; }
+/* Аралас төлем: «Бөлінді / Қалды» жолағы, әр түр бір жолда, «← Қалғаны», RED үстемесі, «Клиент төлейді» */
+.mix_box .mixp{ margin: 4px 0 2px; padding: 12px 14px; background: #fff; border: 1px solid var(--bp-line); border-radius: 12px; }
+.mix_box .mixp_t{ display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 14px; color: #6b7280; }
+.mix_box .mixp_t b{ color: var(--bp-text); font-weight: 700; }
+.mix_box .mixp_r b{ color: #b45309; }
+.mix_box .mixp_ok .mixp_r{ color: var(--bp-blue); font-weight: 700; }
+.mix_box .mixp_over .mixp_r, .mix_box .mixp_over .mixp_r b{ color: var(--bp-red, #dc2626); }
+.mix_box .mixp_bar{ height: 8px; background: #eef0f2; border-radius: 6px; overflow: hidden; }
+.mix_box .mixp_bar i{ display: block; height: 100%; width: 0; background: var(--bp-blue); border-radius: 6px; transition: width .2s; }
+.mix_box .mixp_over .mixp_bar i{ background: var(--bp-red, #dc2626); }
+.mix_box .mix_row{ display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; margin: 8px 0 0 !important; padding: 8px 8px 8px 14px; background: #fff; border: 1px solid var(--bp-line); border-radius: 12px; transition: border-color .2s; }
+.mix_box .mix_row.mix_on{ border-color: var(--bp-blue); }
+.mix_box .mix_ic{ width: 20px; flex: 0 0 20px; text-align: center; color: #6b7280; }
+.mix_box .mix_row[data-k="red"] .mix_ic{ color: #d9480f; }
+.mix_box .mix_nm{ width: 96px; flex: 0 0 96px; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--bp-text); }
+.mix_box .mix_nm small{ display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #d9480f; }
+.mix_box .mix_row input.form_txt{ flex: 1 1 auto; min-width: 0; width: auto; height: 44px; min-height: 44px; max-height: 44px; padding: 0 12px; background: #f4f5f7; border: 0; border-radius: 8px; text-align: right; font-size: 17px; font-weight: 700; }
+.mix_box .mix_fill{ flex: 0 0 auto; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 4px; border: 1px dashed #cfd4da; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--bp-blue); white-space: nowrap; cursor: pointer; user-select: none; touch-action: manipulation; }
+.mix_box .mix_fill:active{ transform: scale(.96); }
+.mix_box .mix_fill.mix_fill_off{ display: none; }
+.mix_box .mix_total{ margin-top: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #eaf6ef; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--bp-blue); }
+.mix_box .mix_total b{ text-align: right; }
+.mix_box .mix_total.dsp_n{ display: none; }
 
 /* Қолма-қол: сдача */
 .pay_cash .form_im{ margin-top: 6px; }

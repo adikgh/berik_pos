@@ -529,15 +529,30 @@
 							<? endif ?>
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pay_mix2" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div></div>
 						</div>
-						<div class="qrm_mix dsp_n">
-							<? foreach (['transfer' => t::w('Transfer', 'Аударым'), 'qr' => 'Kaspi QR', 'cash' => t::w('Cash', 'Қолма-қол')] + (@$red_pct > 0 ? ['red' => 'RED '.$red_pct.'%'] : []) as $qm_key => $qm): ?>
-								<div class="form_im pay_mix_i">
-									<div class="form_span"><?=$qm?>:</div>
-									<input type="tel" class="form_txt fr_price btype_qrmix" data-name="<?=$qm_key?>" placeholder="0 тг" data-val="0">
-									<i class="fal fa-tenge form_icon"></i>
+						<? // Аралас төлем (предоплата да, Кафе де бірдей): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
+						   // «← Қалғаны» батырмасы қалған соманы сол жолға жазады, RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы
+						$mix_rows = (@$red_pct > 0 ? ['red' => ['RED '.$red_pct.'%', 'fa-percent']] : []) + [
+							'cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'],
+							'qr' => ['Kaspi QR', 'fa-qrcode'],
+							'transfer' => [t::w('Transfer', 'Аударым'), 'fa-exchange-alt'],
+						];
+						$mix_box = function ($cls) use ($mix_rows) { ?>
+							<div class="mixp">
+								<div class="mixp_t"><span><?=t::w('Split', 'Бөлінді')?> <b class="mixp_s">0</b> / <span class="mixp_n">0</span> тг</span><span class="mixp_r"></span></div>
+								<div class="mixp_bar"><i></i></div>
+							</div>
+							<? foreach ($mix_rows as $mk => $mr): ?>
+								<div class="form_im pay_mix_i mix_row" data-k="<?=$mk?>">
+									<span class="mix_ic"><i class="far <?=$mr[1]?>"></i></span>
+									<span class="mix_nm"><?=$mr[0]?><? if ($mk == 'red'): ?><small class="mix_sur"></small><? endif ?></span>
+									<input type="tel" class="form_txt fr_price <?=$cls?>" data-name="<?=$mk?>" placeholder="0 тг" data-val="0">
+									<div class="mix_fill"><i class="far fa-arrow-left"></i> <?=t::w('Rest', 'Қалғаны')?> <b></b></div>
 								</div>
 							<? endforeach ?>
-							<div class="mix_red_info dsp_n"></div>
+							<div class="mix_total dsp_n"><span><?=t::w('Client pays', 'Клиент төлейді')?></span><b></b></div>
+						<? }; ?>
+						<div class="qrm_mix mix_box dsp_n">
+							<? $mix_box('btype_qrmix') ?>
 						</div>
 					</div>
 					
@@ -588,17 +603,9 @@
 							</div>
 							<div class="pay_change"><span><?=t::w('Change:', 'Сдача (қайтарым):')?></span> <b class="pay_change_c">0 тг</b></div>
 						</div>
-						<div class="pay_mix dsp_n">
+						<div class="pay_mix mix_box dsp_n">
 							<? // Аралас төлемде RED те болады: RED бөлігіне RED % үстеме қосылады (pay_red), RED ақшасы pay_qr-ға жазылады
-							foreach ($pay_list + (@$red_pct > 0 ? ['red' => 'RED '.$red_pct.'%'] : []) as $pay_key => $pay): ?>
-								<div class="form_im pay_mix_i">
-									<div class="form_span"><?=$pay?>:</div>
-									<input type="tel" class="form_txt fr_price btype_mix" data-name="<?=$pay_key?>" placeholder="0 тг" data-val="0">
-									<i class="fal fa-tenge form_icon"></i>
-								</div>
-							<? endforeach ?>
-							<div class="pay_mix_rest"></div>
-							<div class="mix_red_info dsp_n"></div>
+							$mix_box('btype_mix') ?>
 						</div>
 					</div>
 

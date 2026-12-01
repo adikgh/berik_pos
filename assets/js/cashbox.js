@@ -576,11 +576,52 @@ $(document).ready(function() {
       var b = mix_red_base(), pct = Number($('.form_im_slo_red').attr('data-type')) || 10
       return b > 0 ? Math.round(b * pct / 100) : 0
    }
+   // Аралас блок (Кафе .pay_mix және предоплата .qrm_mix): «Бөлінді / Қалды» жолағы, «← Қалғаны» батырмалары,
+   // RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы. «Жалпы ақшасы» үстемемен бірге көрсетіледі (data-val өзгермейді)
    function mix_red_info() {
-      var sur = mix_red_sur(), tot = (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + sur
-      $('.mix_red_info').html(sur > 0 ? w('RED fee:', 'RED үстемесі:') + ' +' + fmt_tg(sur) + ' · ' + w('Client pays by RED:', 'RED-пен төлейді:') + ' ' + fmt_tg(mix_red_base() + sur) + ' · ' + w('Grand total:', 'Жалпы:') + ' ' + fmt_tg(tot) : '').toggleClass('dsp_n', sur <= 0)
+      var nb = function(x){ return fmt_tg(x).replace(/ /g, '\u00a0') }
+      var pct = Number($('.form_im_slo_red').attr('data-type')) || 10
+      var names = { cash: w('cash', 'нал'), qr: 'QR', transfer: w('transfer', 'аударым'), red: 'RED' }
+      $('.mix_box').each(function(){
+         var box = $(this), pre = box.hasClass('qrm_mix')
+         var need = pre ? (Number($('.btype_qr').attr('data-val')) || 0) : pay_rest()
+         var got = 0, parts = [], rsur = 0
+         box.find('.mix_row').each(function(){
+            var k = $(this).attr('data-k'), v = Number($(this).find('input').attr('data-val')) || 0
+            got += v
+            $(this).toggleClass('mix_on', v > 0)
+            if (k == 'red') { rsur = v > 0 ? Math.round(v * pct / 100) : 0; $(this).find('.mix_sur').html(rsur > 0 ? '+' + nb(rsur) + ' ' + w('fee', 'үстеме') : '') }
+            if (v > 0) parts.push(names[k] + ' ' + nb(k == 'red' ? v + rsur : v))
+         })
+         var left = need - got
+         box.find('.mixp_s').html(nb(got).replace(/\u00a0тг$/, ''))
+         box.find('.mixp_n').html(nb(need).replace(/\u00a0тг$/, ''))
+         box.find('.mixp_r').html(left == 0 && need > 0 ? '<i class="far fa-check"></i> ' + w('Full', 'Толық') : (left > 0 ? w('Left:', 'Қалды:') + ' <b>' + nb(left) + '</b>' : w('Over:', 'Артық:') + ' <b>' + nb(-left) + '</b>'))
+         box.find('.mixp').toggleClass('mixp_ok', left == 0 && need > 0).toggleClass('mixp_over', left < 0)
+         box.find('.mixp_bar i').css('width', (need > 0 ? Math.min(100, Math.round(got * 100 / need)) : 0) + '%')
+         // «← Қалғаны N»: бос жолдарда ғана, қалған сома > 0 болса
+         box.find('.mix_row').each(function(){
+            var v = Number($(this).find('input').attr('data-val')) || 0
+            $(this).find('.mix_fill').toggleClass('mix_fill_off', left <= 0 || v > 0).find('b').html(left > 0 ? nb(left).replace(/\u00a0тг$/, '') : '')
+         })
+         box.find('.mix_total').toggleClass('dsp_n', !(left == 0 && need > 0 && parts.length)).find('b').html(parts.join(' + ') + (parts.length > 1 || rsur ? ' = ' + nb(got + rsur) : ''))
+      })
+      var tot = (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + mix_red_sur()
+      $('.cashbox_pay_btotol_c').html(tot + ' тг')
    }
-   $('html').on('input', '.btype_mix, .btype_qrmix', function(){ setTimeout(mix_red_info, 0) })
+   // «← Қалғаны»: қалған соманы осы жолға жазады
+   $('html').on('click', '.mix_fill', function(){
+      var row = $(this).closest('.mix_row'), box = row.closest('.mix_box'), pre = box.hasClass('qrm_mix')
+      var need = pre ? (Number($('.btype_qr').attr('data-val')) || 0) : pay_rest(), got = 0
+      box.find('.mix_row input').each(function(){ got += Number($(this).attr('data-val')) || 0 })
+      var inp = row.find('input'), v = (Number(inp.attr('data-val')) || 0) + need - got
+      if (v <= 0) return
+      inp.val(v).attr('data-val', v).trigger('input')
+      inp.attr('data-val', v)
+      setTimeout(function(){ if (typeof pay_mix_rest == 'function') pay_mix_rest(); mix_red_info() }, 0)
+   })
+   $('html').on('input', '.btype_mix, .btype_qrmix, .btype_qr', function(){ setTimeout(mix_red_info, 0) })
+   setTimeout(mix_red_info, 50)
    $(document).on('click', '.sel_pay .form_im_slo_i, .sel_qrm .form_im_slo_i, .sel_type .form_im_slo_i, .sel_qr .form_im_slo_i', function(){ setTimeout(mix_red_info, 0) })
    // Қолма-қол: клиент берген сома және сдача
    function fmt_tg(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
