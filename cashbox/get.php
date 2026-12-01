@@ -203,12 +203,10 @@
 		$red = (int)@$_POST['red'];
 		$prepay_method = @trim($_POST['prepay_method']);
 		if (!in_array($prepay_method, ['transfer', 'qr', 'cash', 'red', 'mix'], true)) $prepay_method = '';
-		// RED предоплата (Жеткізу / Өзімен) тек толық сомаға: клиент тағам + жеткізу + RED % бәрін Kaspi RED арқылы төлейді.
-		// Қалғаны «курьерге нал» болып қалмайды (#87: 550 тг налға кеткен) — бәрі pay_qr-ға, предоплата = жалпы сома.
-		if ($prepay_method == 'red' && $prepay > 0 && in_array((int)$order_type, [1, 2])) {
-			$qr = (int)$total - (int)$transfer; $cash = 0; $prepay = (int)$total;
-			if ($payment_method !== '' && $payment_method !== 'unpaid') $payment_method = $transfer > 0 ? 'mixed' : 'qr';
-		}
+		// 2026-12-01 (user): RED % енді тек жазылған предоплатаға қосылады (мыс. тағам 4 490 RED-пен, жеткізу басқа түрмен).
+		// Касса предоплатаны (сома + үстеме), pay_red-ті (үстеме) және total-ды өзі есептеп жібереді — сервер толық сомаға мәжбүрлемейді.
+		// Тек қате мәннен қорғаныс: предоплата жалпы сомадан аспайды.
+		if ($prepay_method == 'red' && $prepay > (int)$total && (int)$total > 0) $prepay = (int)$total;
 		// $ynd = @strip_tags($_POST['ynd']);
 
 		$phone = @strip_tags($_POST['phone']);

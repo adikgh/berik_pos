@@ -473,7 +473,7 @@
 					<div class="form_im form_imss tf_red">
 						<!-- <div class="form_span">Тип оплаты:</div> -->
 						<div class="form_im_slo " data-type-name="RED" data-nall="">
-							<div class="form_im_slo_i form_im_slo_red btype_red " data-type="<?=$red_pct?>" data-init="<?=(!empty($cashbox_d['paid']) && (((int)@$cashbox_d['pay_red'] > 0 && (string)@$cashbox_d['prepay_method'] != 'mix' && !((int)@$cashbox_d['order_type'] == 4 && (string)@$cashbox_d['payment_method'] == 'mixed')) || (in_array((int)@$cashbox_d['order_type'], [1, 2]) && (string)@$cashbox_d['prepay_method'] == 'red' && (int)@$cashbox_d['pay_prepay'] > 0)) ? 1 : 0)?>"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div>
+							<div class="form_im_slo_i form_im_slo_red btype_red " data-type="<?=$red_pct?>" data-init="<?=(!empty($cashbox_d['paid']) && (int)@$cashbox_d['pay_red'] > 0 && !in_array((int)@$cashbox_d['order_type'], [1, 2]) && (string)@$cashbox_d['payment_method'] != 'mixed') ? 1 : 0?>"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div>
 						</div>
 					</div>
 					<? endif ?>
@@ -497,6 +497,8 @@
 						$qr_list = [0, 1000, 2000, 3000, 5000, 10000];
 						// pay_prepay — предоплата кез келген түрмен (аударым, QR, RED, аралас); ескі тапсырыстарда — pay_qr
 						$qr_cur = (int)@$cashbox_d['pay_prepay'] > 0 ? (int)$cashbox_d['pay_prepay'] : (int)$cashbox_d['pay_qr'];
+						// RED / аралас предоплатада pay_prepay-де RED үстемесі де бар: өрісте үстемесіз сома тұрады (үстемені JS қайта қосады)
+						if ((int)@$cashbox_d['pay_prepay'] > 0 && in_array((string)@$cashbox_d['prepay_method'], ['red', 'mix'], true)) $qr_cur = max(0, $qr_cur - (int)@$cashbox_d['pay_red']);
 						$qr_custom = !in_array($qr_cur, $qr_list);
 					?>
 					<div class="cashbox_pay_btype">
@@ -507,6 +509,10 @@
 									<div class="form_im_slo_i <?=(!$qr_custom && $qr_cur == $qr ? 'form_im_slo_act' : '')?>" data-type="<?=$qr?>"><?=number_format($qr, 0, '', ' ')?> тг</div>
 								</div>
 							<? endforeach ?>
+							<? // Тағам сомасы (жеткізусіз): мыс. тағам RED-пен, жеткізу басқа түрмен. Жеткізу 0 болса жасырылады ?>
+							<div class="form_im_slo <?=((int)$cashbox_d['pay_delivery'] > 0 ? '' : 'dsp_n')?>">
+								<div class="form_im_slo_i sel_qr_food <?=(!$qr_custom && (int)$cashbox_d['pay_delivery'] > 0 && $qr_cur == $total ? 'form_im_slo_act' : '')?>" data-type="food"><?=number_format($total, 0, '', ' ')?> тг</div>
+							</div>
 							<div class="form_im_slo ">
 								<div class="form_im_slo_i sel_qr_full" data-type="full"><?=number_format($total + $cashbox_d['pay_delivery'], 0, '', ' ')?> тг</div>
 							</div>
@@ -551,6 +557,7 @@
 							<? endforeach ?>
 							<div class="mix_total dsp_n"><span><?=t::w('Client pays', 'Клиент төлейді')?></span><b></b></div>
 						<? }; ?>
+						<div class="mix_red_info qrm_red_info dsp_n"></div>
 						<div class="qrm_mix mix_box dsp_n">
 							<? $mix_box('btype_qrmix') ?>
 						</div>
