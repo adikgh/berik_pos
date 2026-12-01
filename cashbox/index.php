@@ -473,7 +473,7 @@
 					<div class="form_im form_imss tf_red">
 						<!-- <div class="form_span">Тип оплаты:</div> -->
 						<div class="form_im_slo " data-type-name="RED" data-nall="">
-							<div class="form_im_slo_i form_im_slo_red btype_red " data-type="<?=$red_pct?>" data-init="<?=(!empty($cashbox_d['paid']) && ((int)@$cashbox_d['pay_red'] > 0 || (in_array((int)@$cashbox_d['order_type'], [1, 2]) && (string)@$cashbox_d['prepay_method'] == 'red' && (int)@$cashbox_d['pay_prepay'] > 0)) ? 1 : 0)?>"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div>
+							<div class="form_im_slo_i form_im_slo_red btype_red " data-type="<?=$red_pct?>" data-init="<?=(!empty($cashbox_d['paid']) && (((int)@$cashbox_d['pay_red'] > 0 && (string)@$cashbox_d['prepay_method'] != 'mix' && !((int)@$cashbox_d['order_type'] == 4 && (string)@$cashbox_d['payment_method'] == 'mixed')) || (in_array((int)@$cashbox_d['order_type'], [1, 2]) && (string)@$cashbox_d['prepay_method'] == 'red' && (int)@$cashbox_d['pay_prepay'] > 0)) ? 1 : 0)?>"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div>
 						</div>
 					</div>
 					<? endif ?>
@@ -530,13 +530,14 @@
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pay_mix2" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div></div>
 						</div>
 						<div class="qrm_mix dsp_n">
-							<? foreach (['transfer' => t::w('Transfer', 'Аударым'), 'qr' => 'Kaspi QR', 'cash' => t::w('Cash', 'Қолма-қол')] + (@$red_pct > 0 ? ['red' => 'RED'] : []) as $qm_key => $qm): ?>
+							<? foreach (['transfer' => t::w('Transfer', 'Аударым'), 'qr' => 'Kaspi QR', 'cash' => t::w('Cash', 'Қолма-қол')] + (@$red_pct > 0 ? ['red' => 'RED '.$red_pct.'%'] : []) as $qm_key => $qm): ?>
 								<div class="form_im pay_mix_i">
 									<div class="form_span"><?=$qm?>:</div>
 									<input type="tel" class="form_txt fr_price btype_qrmix" data-name="<?=$qm_key?>" placeholder="0 тг" data-val="0">
 									<i class="fal fa-tenge form_icon"></i>
 								</div>
 							<? endforeach ?>
+							<div class="mix_red_info dsp_n"></div>
 						</div>
 					</div>
 					
@@ -588,7 +589,8 @@
 							<div class="pay_change"><span><?=t::w('Change:', 'Сдача (қайтарым):')?></span> <b class="pay_change_c">0 тг</b></div>
 						</div>
 						<div class="pay_mix dsp_n">
-							<? foreach ($pay_list as $pay_key => $pay): ?>
+							<? // Аралас төлемде RED те болады: RED бөлігіне RED % үстеме қосылады (pay_red), RED ақшасы pay_qr-ға жазылады
+							foreach ($pay_list + (@$red_pct > 0 ? ['red' => 'RED '.$red_pct.'%'] : []) as $pay_key => $pay): ?>
 								<div class="form_im pay_mix_i">
 									<div class="form_span"><?=$pay?>:</div>
 									<input type="tel" class="form_txt fr_price btype_mix" data-name="<?=$pay_key?>" placeholder="0 тг" data-val="0">
@@ -596,6 +598,7 @@
 								</div>
 							<? endforeach ?>
 							<div class="pay_mix_rest"></div>
+							<div class="mix_red_info dsp_n"></div>
 						</div>
 					</div>
 

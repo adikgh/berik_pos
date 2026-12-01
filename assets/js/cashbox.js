@@ -564,6 +564,24 @@ $(document).ready(function() {
       $('.pay_mix_rest').html(rest == 0 ? '' : (rest > 0 ? w('Left:', 'Қалды:') + ' ' : w('Over:', 'Артық:') + ' ') + Math.abs(rest) + ' тг').toggleClass('pay_mix_over', rest < 0)
    }
    $('html').on('input', '.btype_mix', function(){ setTimeout(pay_mix_rest, 0) })
+   // Аралас төлемдегі RED бөлігі (бір бөлігі RED, қалғаны басқа түрмен):
+   // RED-ке жазылған сомаға RED % үстеме қосылады → pay_red = үстеме, RED сомасы + үстеме → pay_qr, жалпы сома үстемеге өседі
+   function mix_red_base() {
+      var t = Number($('.sel_type').attr('data-val')) || 1, n = 0
+      if (t == 4 && $('.sel_pay').attr('data-val') == 'mix') n += Number($('.btype_mix[data-name="red"]').attr('data-val')) || 0
+      if ((t == 1 || t == 2) && Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix') n += Number($('.btype_qrmix[data-name="red"]').attr('data-val')) || 0
+      return n
+   }
+   function mix_red_sur() {
+      var b = mix_red_base(), pct = Number($('.form_im_slo_red').attr('data-type')) || 10
+      return b > 0 ? Math.round(b * pct / 100) : 0
+   }
+   function mix_red_info() {
+      var sur = mix_red_sur(), tot = (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + sur
+      $('.mix_red_info').html(sur > 0 ? w('RED fee:', 'RED үстемесі:') + ' +' + fmt_tg(sur) + ' · ' + w('Client pays by RED:', 'RED-пен төлейді:') + ' ' + fmt_tg(mix_red_base() + sur) + ' · ' + w('Grand total:', 'Жалпы:') + ' ' + fmt_tg(tot) : '').toggleClass('dsp_n', sur <= 0)
+   }
+   $('html').on('input', '.btype_mix, .btype_qrmix', function(){ setTimeout(mix_red_info, 0) })
+   $(document).on('click', '.sel_pay .form_im_slo_i, .sel_qrm .form_im_slo_i, .sel_type .form_im_slo_i, .sel_qr .form_im_slo_i', function(){ setTimeout(mix_red_info, 0) })
    // Қолма-қол: клиент берген сома және сдача
    function fmt_tg(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
    function pay_change() {
@@ -588,12 +606,14 @@ $(document).ready(function() {
    function pay_vals() {
       var t = Number($('.sel_type').attr('data-val')) || 1
       if (t == 3) return { qr: 0, cash: 0, transfer: 0, method: '' }
-      var v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '' }
+      var v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0 }
+      // RED (Kaspi Red) сомасы pay_qr-ға қосылады
+      var col = function(k){ return k == 'red' ? 'qr' : k }
       // Предоплата (Жеткізу / Өзімен): Аударым → pay_transfer, Kaspi QR → pay_qr
       if (t != 4) {
          var pre = Number($('.btype_qr').attr('data-val')) || 0
-         // RED (Kaspi Red) сомасы pay_qr-ға қосылады, ал prepay_method-та «red» болып тұрады
-         var m = $('.sel_qrm').attr('data-val') || 'qr', col = function(k){ return k == 'red' ? 'qr' : k }
+         // RED предоплата: prepay_method-та «red» болып тұрады
+         var m = $('.sel_qrm').attr('data-val') || 'qr'
          if (pre > 0) {
             v.prepay = pre; v.prepay_method = m
             if (m == 'mix') $('.btype_qrmix').each(function(){ v[col($(this).attr('data-name'))] += Number($(this).attr('data-val')) || 0 })
@@ -605,8 +625,11 @@ $(document).ready(function() {
       var rest = pay_rest(), pt = (t == 1 || t == 2 ? '' : $('.sel_pay').attr('data-val')) || 'cash'
       // Кафе: «Төленбеген» — ақша әлі түскен жоқ, кейін тапсырысты өзгертіп төлем қабылданады
       if (t == 4 && pt == 'unpaid') { v.method = 'unpaid'; return v }
-      if (pt == 'mix') $('.btype_mix').each(function(){ v[$(this).attr('data-name')] += Number($(this).attr('data-val')) || 0 })
+      if (pt == 'mix') $('.btype_mix').each(function(){ v[col($(this).attr('data-name'))] += Number($(this).attr('data-val')) || 0 })
       else if (rest > 0) v[pt] += rest
+      // Аралас төлемдегі RED бөлігінің үстемесі: Kaspi арқылы түседі (pay_qr), бөлек pay_red-ке; аралас предоплатада — предоплатаға да
+      var sur = mix_red_sur()
+      if (sur > 0) { v.qr += sur; v.red = sur; if (t != 4 && v.prepay_method == 'mix') v.prepay += sur }
       var kinds = ['transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
       v.method = kinds.length > 1 ? 'mixed' : (kinds[0] || 'cash')
       return v
@@ -800,12 +823,12 @@ $(document).ready(function() {
                apt: $('.sel_type').attr('data-val') == 1 ? $.trim($('.btype_apt').val() || '') : '',
                add: $('.btype_add').attr('data-val'),
                preorder: $('.btype_preorder').attr('data-val'),
-               total: $('.cashbox_pay_btotol_c').attr('data-val'),
+               total: (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + (pv.red || 0), // аралас төлемдегі RED үстемесі қосылады
                qr: pv.qr,
                transfer: pv.transfer,
                payment_method: pv.method,
                prepay: pv.prepay || 0,
-               red: $('.form_im_slo_red').hasClass('form_im_slo_act') ? Math.round((Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) - (Number($('.form_im_slo_red').attr('data-nall')) || 0)) : 0,
+               red: $('.form_im_slo_red').hasClass('form_im_slo_act') ? Math.round((Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) - (Number($('.form_im_slo_red').attr('data-nall')) || 0)) : (pv.red || 0),
                prepay_method: pv.prepay_method || '',
                cash: pv.cash,
                delivery: $('.btype_delivery').attr('data-val'),
