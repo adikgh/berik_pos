@@ -11,6 +11,7 @@
 	$uuid_ok = function ($u) { return is_string($u) && preg_match('/^[a-f0-9-]{36}$/', $u); };
 
 	$res = ['ok' => true, 'orders' => [], 'shifts' => [], 'errors' => []];
+	$tg_new = []; // серверге алғаш келген төленген заказдар: Telegram хабары (sid => ескерту)
 
 	// Клиент: телефон бойынша серверде табамыз, жоқ болса қосамыз
 	function client_id($c, $company) {
@@ -59,6 +60,17 @@
 			}
 			db::query("COMMIT");
 			$res['orders'][$u] = $sid;
+
+			// Telegram: программада токен жоқ, хабарды сервер жібереді. Тек заказ серверге алғаш келгенде
+			// (offline_uuid бұрын болмаса), сондықтан қайта жүктелсе не өзгертілсе қайталанбайды.
+			// Ұзақ офлайннан кейін (12 сағаттан ескі) жиналған заказдар топқа жіберілмейді.
+			if (!$ex && (int)@$ord['paid'] == 1) {
+				$made = '';
+				foreach ((array)@$o['log'] as $l) if (@$l['field'] == 'created' && !empty($l['ins_dt'])) { $made = (string)$l['ins_dt']; break; }
+				if ($made === '') $made = (string)(@$ord['upd_dt'] ?: @$ord['ins_dt']);
+				$mt = strtotime($made);
+				if ($mt && $mt > time() - 12 * 3600) $tg_new[$sid] = $mt < time() - 10 * 60 ? 'Касса программасынан кешігіп жүктелді (жасалған уақыты '.date('H:i', $mt).')' : '';
+			}
 		} catch (Throwable $e) {
 			db::query("ROLLBACK");
 			$res['errors'][] = ['uuid' => $u, 'error' => $e->getMessage()];
@@ -80,4 +92,23 @@
 	}
 
 	db::query("UPDATE company_device SET last_push_dt = '".date('Y-m-d H:i:s')."' WHERE id = '$did'");
-	out($res);
+	if (!$tg_new) out($res);
+
+	// Жауапты бірден қайтарамыз (программа күтпейді), Telegram артынан жіберіледі
+	$resp = json_encode($res, JSON_UNESCAPED_UNICODE);
+	ignore_user_abort(true);
+	set_time_limit(120);
+	if (function_exists('fastcgi_finish_request')) {
+		echo $resp;
+		fastcgi_finish_request();
+	} else {
+		while (ob_get_level()) ob_end_clean();
+		header('Connection: close');
+		header('Content-Encoding: none');
+		header('Content-Length: '.strlen($resp));
+		echo $resp;
+		flush();
+	}
+	require_once __DIR__.'/../../config/tg_order.php';
+	foreach ($tg_new as $sid => $note) tg_order_send($sid, $note);
+	exit();
