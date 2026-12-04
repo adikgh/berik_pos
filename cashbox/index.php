@@ -401,11 +401,22 @@
 
 					<br>
 
-					<div class="tf_preorder opt_off">
+					<? // бизнес түрі: Кондитерская, Кейтеринг — күні бар алдын ала тапсырыс әдепкіде ашық, Кейтерингте қонақ саны ?>
+					<? if (bt::$type && bt_has('guests')): ?>
+					<div class="tf_guests">
+						<div class="form_im ">
+							<div class="form_span"><?=bt::w('bt:Guests')?>:</div>
+							<input type="number" min="1" max="5000" inputmode="numeric" class="form_txt btype_guests" data-lbl="<?=htmlspecialchars(bt::w('bt:Guests'))?>" value="<?=(preg_match('/^[^:,]+:\s*(\d+)/u', (string)@$cashbox_d['additional'], $gm) ? (int)$gm[1] : '')?>">
+							<i class="fal fa-users form_icon"></i>
+						</div>
+					</div>
+					<br>
+					<? endif ?>
+					<div class="tf_preorder<?=(bt::$type && bt_has('preorder_date') ? '' : ' opt_off')?>">
 						<? // Жұмыс күні 06:00-де ауысады: түнгі 00:00–06:00 аралығында «Бүгін» әлі кешегі күн, «Ертең» — бүгінгі күн
 							$pre_bt = strtotime(date('Y-m-d', time() - 6 * 3600)); ?>
 						<div class="form_im form_imss sel_pre_day">
-							<div class="form_span pre_head"><i class="far fa-clock"></i><span><?=t::w('Preorder', 'Предзаказ')?><small><?=t::w('Pre-order for a set time', 'Алдын-ала тапсырыс, уақытын таңдаңыз')?></small></span><em class="pre_close" title="<?=t::w('Close', 'Жабу')?>"><i class="fal fa-minus"></i></em></div>
+							<div class="form_span pre_head"><i class="far fa-clock"></i><span><?=(bt::$type && bt_has('guests') ? bt::w('bt:Event date') : t::w('Preorder', 'Предзаказ'))?><small><?=t::w('Pre-order for a set time', 'Алдын-ала тапсырыс, уақытын таңдаңыз')?></small></span><em class="pre_close" title="<?=t::w('Close', 'Жабу')?>"><i class="fal fa-minus"></i></em></div>
 							<div class="form_im_slo "><div class="form_im_slo_i form_im_slo_act" data-type="<?=date('Y-m-d', $pre_bt)?>"><b><?=t::w('Today', 'Бүгін')?></b><small><?=date('d.m', $pre_bt)?></small></div></div>
 							<div class="form_im_slo "><div class="form_im_slo_i" data-type="<?=date('Y-m-d', strtotime('+1 day', $pre_bt))?>"><b><?=t::w('Tomorrow', 'Ертең')?></b><small><?=date('d.m', strtotime('+1 day', $pre_bt))?></small></div></div>
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pre_other" data-type="other"><b><i class="fal fa-calendar-alt"></i>&nbsp; <?=t::w('Another day', 'Басқа күн')?></b><small><?=t::w('up to 7 days', '7 күнге дейін')?></small></div></div>

@@ -873,7 +873,10 @@ $(document).ready(function() {
                address: $('.sel_type').attr('data-val') == 1 ? addr_full() : '', // адрес тек курьер жеткізуге
                floor: $('.sel_type').attr('data-val') == 1 ? $.trim($('.btype_floor').val() || '') : '',
                apt: $('.sel_type').attr('data-val') == 1 ? $.trim($('.btype_apt').val() || '') : '',
-               add: $('.btype_add').attr('data-val'),
+               add: (function(a){ // бизнес түрі «Кейтеринг»: қонақ саны түсініктеменің басында («Қонақ саны: 40, ...»)
+                  var g = $.trim($('.btype_guests').val() || ''); a = (a && a !== '0') ? a : ''
+                  return g ? ($('.btype_guests').data('lbl') + ': ' + g + (a ? ', ' + a : '')) : (a || '0')
+               })($('.btype_add').attr('data-val')),
                preorder: $('.btype_preorder').attr('data-val'),
                total: (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + (pv.red || 0), // аралас төлемдегі RED үстемесі қосылады
                qr: pv.qr,

@@ -112,8 +112,8 @@
     
     <? if ($on('show_number') || $on('show_date') || ($on('show_additional') && $cashbox_d['additional'])): ?>
     <div class="head2">
-        <? if ($on('show_number')): ?>
-        <div class="number"><?=$branch_d['code']?><?=$cashbox_d['number']?></div>
+        <? if ($on('show_number')): // big_number: фудкорт — нөмірмен шақыру үшін өте ірі ?>
+        <div class="number"<?=($on('big_number') ? ' style="font-size:'.($pw == 58 ? 44 : 56).'px;line-height:1.05;font-weight:800;text-align:center;width:100%"' : '')?>><?=$branch_d['code']?><?=$cashbox_d['number']?></div>
         <? endif ?>
         <? if ($on('show_date')): ?>
         <div class="head_bd">
