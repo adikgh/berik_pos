@@ -364,11 +364,15 @@ body.posm .uc_ui69 > .uc_us{ width: 100% !important; flex: 1 1 100% !important; 
 body.posm .on_print, body.posm .pay_print{ display: none !important; }
 body.posm .or_card .uc_uil2_mib .btn{ flex: 1 1 100% !important; }
 
-/* Категориялар: бір қатарға сыймаса келесі қатарға түседі (сырғытпай) */
-body.posm .hup_rct{ flex-wrap: wrap !important; overflow: visible !important; gap: 8px !important; padding: 10px 12px 12px !important; }
-body.posm .hup_rcti{ height: 44px !important; min-height: 44px !important; min-width: 44px !important; padding: 0 16px !important; font-size: 14px !important; justify-content: center; border-radius: 8px !important; }
-body.posm .hup_rct{ gap: 8px !important; }
-body.posm .posm_top{ padding-bottom: 2px; border-bottom: 1px solid var(--pm-ln); }
+/* Категориялар: бір қатар карусель — саусақпен көлденең сырғиды, орын үнемдейді (2026-12-05) */
+body.posm .hup_rct{
+	flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; gap: 8px !important;
+	padding: 10px 12px 12px !important; scroll-snap-type: x proximity; scroll-padding-inline: 12px;
+	scroll-behavior: smooth; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
+}
+body.posm .hup_rcti{ flex: 0 0 auto !important; height: 44px !important; min-height: 44px !important; min-width: 44px !important; padding: 0 16px !important; font-size: 14px !important; white-space: nowrap; justify-content: center; border-radius: 8px !important; scroll-snap-align: start; }
+/* Жоғарғы блок: точка чиптері экран шетіне жабыспайды */
+body.posm .posm_top{ padding-top: calc(var(--pm-st) + 12px); padding-bottom: 0; border-bottom: 1px solid var(--pm-ln); }
 body.posm .hup_rcb{ margin-top: 12px !important; }
 
 /* Тапсырыстар: сүзгілер «Сүзгі» батырмасымен ашылады */
@@ -400,7 +404,7 @@ body.posm .or_card .or_paybox .or_paym .uc_uil2_trt3{ white-space: normal; line-
 body.posm .or_card .uc_uil2_raz.or_items{ margin: 12px 0 0 !important; padding: 12px 0 0 !important; width: auto !important; }
 
 /* Точка чиптері мәзірдің үстінде: бір қатар, көлденең жылжиды, атау кесілмейді */
-body.posm .posm_bm{ overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0 0 8px; }
+body.posm .posm_bm{ overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0 0 2px; }
 body.posm .posm_bm::-webkit-scrollbar{ display: none; }
 body.posm .posm_bm .bm_bar{ flex-wrap: nowrap; width: max-content; }
 body.posm .posm_bm .bm_i{ height: 40px; padding: 0 14px; font-size: 14px; }

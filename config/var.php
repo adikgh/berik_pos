@@ -7,7 +7,7 @@
 
 
    // setting
-   $ver = 4.058;
+   $ver = 4.059;
 
    // 
    $site_set = [

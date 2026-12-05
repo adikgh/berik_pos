@@ -144,10 +144,16 @@ jQuery(function ($) {
 		})
 		// Категория таңдалғанда тізімнің басына
 		$(document).on('click', '.catalog_ubd', function () {
-			var el = this; el.scrollIntoView && el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+			catCenter(this, true)
 			var y = $('.hup_rcb').offset().top - $top.outerHeight() - 4; if (window.scrollY > y) window.scrollTo({ top: y, behavior: 'smooth' })
 		})
-		var $act = $('.catalog_ubd.hup_rcti_act')[0]; if ($act && $act.scrollIntoView) $act.scrollIntoView({ inline: 'center', block: 'nearest' })
+		// Категория каруселі: таңдалған категорияны ортаға әкеледі (бетті тігінен жылжытпай)
+		function catCenter(el, smooth) {
+			var c = el && el.parentNode; if (!c) return
+			var x = el.offsetLeft - c.offsetLeft - (c.clientWidth - el.offsetWidth) / 2
+			c.scrollTo({ left: Math.max(0, x), behavior: smooth ? 'smooth' : 'instant' })
+		}
+		catCenter($('.catalog_ubd.hup_rcti_act')[0], false)
 
 		// Телефонда чек шығарылмайды: тек сақтау
 		$('.cashbox_pay2[data-print="1"]').each(function () {
