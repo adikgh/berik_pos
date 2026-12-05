@@ -11,7 +11,8 @@
       $cid = 0;
       if ($gc !== '#') {
          $gcs = mysqli_real_escape_string(db::$connect, $gc);
-         $cid = (int)@mysqli_fetch_row(db::query("select id from company where lower(code) = '$gcs' limit 1"))[0];
+         $gcr = mysqli_fetch_assoc(db::query("select * from company where lower(code) = '$gcs' limit 1"));
+         $cid = $gcr ? ((int)@$gcr['merged_into'] ?: (int)$gcr['id']) : 0; // біріктірілген компанияның коды → негізгі компания
       }
       if ($cid) {
          $_SESSION['c'] = $cid;

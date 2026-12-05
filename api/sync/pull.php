@@ -39,11 +39,14 @@
 	}
 
 	$data = [];
+	$bm_on = has_col('company', 'branch_menu') && (int)@row("SELECT branch_menu FROM company WHERE id = '$company'")['branch_menu'];
 	$data['company'] = clean('company', rows("SELECT * FROM company WHERE id = '$company'"), $hide);
 	$data['company_branch'] = rows("SELECT * FROM company_branch WHERE id = '$branch'");
 	foreach ($ref as $t) {
 		if (!in_array($t, $all)) continue;
-		$w = has_col($t, 'company_id') ? " WHERE company_id = '$company' OR company_id IS NULL" : '';
+		$w = has_col($t, 'company_id') ? " WHERE (company_id = '$company' OR company_id IS NULL)" : '';
+		// точка бойынша бөлек мәзір (company.branch_menu): кассаға тек өз точкасының тағамы мен категориясы (NULL = барлық точка)
+		if ($bm_on && in_array($t, ['product', 'product_catalog']) && has_col($t, 'branch_id')) $w .= " AND (branch_id IS NULL OR branch_id = '$branch')";
 		$data[$t] = clean($t, rows("SELECT * FROM `$t`$w"), $hide);
 	}
 	// user: тек осы компанияның қызметкерлері (клиенттер жоқ)

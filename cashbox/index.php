@@ -51,6 +51,8 @@
 		$cashbox_id = (mysqli_fetch_assoc(db::query("SELECT * FROM `retail_orders` order by id desc")))['id'] + 1;
 		$ins = db::query("INSERT INTO `retail_orders`(`id`, `user_id`, `company_id`, `branch_id`) VALUES ('$cashbox_id', '$user_id', '$company', '$branch')");
 	}
+	// тапсырысты өзгертуде мәзір сол тапсырыстың точкасынан
+	if (bmenu::$on && @$_GET['id'] && isset(bmenu::$list[(int)@$cashbox_d['branch_id']])) bmenu::$br = (int)$cashbox_d['branch_id'];
 	$cashboxp = db::query("select * from retail_orders_products where order_id = '$cashbox_id' order by ins_dt asc");
 	$number = 0; $total = 0;
 
@@ -58,8 +60,8 @@
 
 
 	// 
-	$catalog_id = mysqli_fetch_assoc(db::query("select * from product_catalog where company_id = '$company' and arh is null order by number asc limit 1"))['id'];
-	if (@$_SESSION['catalog_id']) $catalog_id = $_SESSION['catalog_id'];
+	$catalog_id = @mysqli_fetch_assoc(db::query("select * from product_catalog where company_id = '$company' and arh is null".bmenu::sql()." order by number asc limit 1"))['id'];
+	if (@$_SESSION['catalog_id'] && (!bmenu::$on || mysqli_num_rows(db::query("select id from product_catalog where id = '".(int)$_SESSION['catalog_id']."' and company_id = '$company'".bmenu::sql())))) $catalog_id = $_SESSION['catalog_id'];
 
 
 	// site setting
@@ -90,7 +92,7 @@
 					<i class="fal fa-search hup_search_icon"></i>
 					<? // Іздеу өрісінде анимациямен көрсетілетін тауар атаулары (кездейсоқ 30)
 						$hints = [];
-						$hq = db::query("select p.name_kz, p.name_ru from product p inner join product_catalog c on c.id = p.catalog_id where c.company_id = '$company' and c.arh is null and p.arh = 0 order by rand() limit 30");
+						$hq = db::query("select p.name_kz, p.name_ru from product p inner join product_catalog c on c.id = p.catalog_id where c.company_id = '$company' and c.arh is null and p.arh = 0".bmenu::sql('p.')." order by rand() limit 30");
 						while ($hq && ($hr = mysqli_fetch_assoc($hq))) { $hn = trim(preg_replace('/\s+/u', ' ', strip_tags((string)($lang == 'ru' && $hr['name_ru'] ? $hr['name_ru'] : $hr['name_kz'])))); if ($hn !== '') $hints[] = $hn; }
 					?>
 					<input type="search" class="hup_search_inp" placeholder="<?=t::w('Search products', 'Тауар іздеу (атауы немесе бағасы бойынша)...')?>" data-hint-pre="<?=htmlspecialchars(t::w('Search hint prefix', 'Іздеу:'))?>" data-hints="<?=htmlspecialchars(json_encode($hints, JSON_UNESCAPED_UNICODE))?>" autocomplete="off" data-cashbox-id="<?=$cashbox_id?>">
@@ -98,7 +100,7 @@
 				</div>
 				<div class="">
 					<div class="hup_rct">
-						<? $catalog = db::query("select * from product_catalog where company_id = '$company' and type = 'main' and arh is null order by number asc"); ?>
+						<? $catalog = db::query("select * from product_catalog where company_id = '$company' and type = 'main' and arh is null".bmenu::sql()." order by number asc"); ?>
 						<? while ($catalog_d = mysqli_fetch_assoc($catalog)): ?>
 							<? if ($catalog_d['id'] == $catalog_id) $cc_act = $catalog_d['color']; ?>
 							<div class="hup_rcti catalog_ubd <?=($catalog_d['id']==$catalog_id?'hup_rcti_act':'')?>" data-cashbox-id="<?=$cashbox_id?>" data-id="<?=$catalog_d['id']?>"  style="background:<?=$catalog_d['color']?>"><?=$catalog_d['name_'.$lang]?></div>
@@ -108,7 +110,7 @@
 				<div class="">
 					<div class="hup_rcb"<?=(!empty($cc_act) ? ' style="--cc:'.htmlspecialchars($cc_act).'"' : '')?>>
 						<? // $product = db::query("select * from product where catalog_id = '$catalog_id' order by number asc"); ?>
-						<? $product = db::query("select * from product where catalog_id = '$catalog_id' and arh = 0 order by name_kz asc"); ?>
+						<? $product = db::query("select * from product where catalog_id = '$catalog_id' and arh = 0".bmenu::sql()." order by name_kz asc"); ?>
 						<? while ($product_d = mysqli_fetch_assoc($product)): ?>
 							<? $stp_k = $stp[(int)$product_d['id']] ?? 0; ?><div class="hup_rcbi <?=($stp_k ? 'cashbox_stop hup_rcbi_stop' : 'cashbox_add')?>" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($stp_k ? ' data-stop="'.$stp_k.'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
 								<div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
@@ -121,9 +123,33 @@
 
 			<div class="cash_bl1">
 
-				<? if ($mc_max): ?>
+				<? // Точка бойынша бөлек мәзір: точка чиптері Касса-N табтарының жанында. Точкасы бекітулі оператор чипті көрмейді, өз мәзірі бірден ашылады.
+					$bm_show = bmenu::$on && !bmenu::$lock && count(bmenu::$list) > 1; ?>
+				<? if ($bm_show): ?>
+					<style>
+						.bm_bar{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+						.bm_i{ flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 10px; border: 2px solid transparent; background: var(--bp-pill, #f1f3f0); color: var(--bp-text, #1c1f1d); font-size: 15px; font-weight: 600; white-space: nowrap; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+						a.bm_i:hover{ background: var(--bp-pill-h, #ececec); }
+						.bm_i i{ color: var(--bp-muted, #767c78); }
+						.bm_act, .bm_act:hover{ background: #e3f5ec; border-color: var(--bp-green, #10a96a); color: var(--bp-green, #10a96a); }
+						.bm_act i{ color: var(--bp-green, #10a96a); }
+						.bm_sep{ flex-shrink: 0; width: 1px; height: 28px; margin: 0 4px; background: var(--bp-line, #e6e8e4); }
+						.bm_only{ display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--bp-line, #e6e8e4); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+					</style>
+				<? endif ?>
+				<? if ($mc_max || $bm_show): ?>
 					<? // Касса қатарлары: себеттің үстінде. Себет фонда жаңарғанда бұл да жаңарады (тағам саны) ?>
-					<div class="ctab_bar">
+					<div class="<?=($mc_max ? 'ctab_bar' : 'bm_only')?>">
+						<? if ($bm_show): ?>
+							<div class="bm_bar">
+								<? foreach (bmenu::$list as $bm_id => $bm_n): ?>
+									<? if ($bm_id == bmenu::$br || @$_GET['id']): ?><span class="bm_i<?=($bm_id == bmenu::$br ? ' bm_act' : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></span>
+									<? else: ?><a class="bm_i" href="/cashbox/?mb=<?=$bm_id?><?=($mc_cur ? '&cart='.$mc_cur : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></a><? endif ?>
+								<? endforeach ?>
+							</div>
+							<? if ($mc_max): ?><span class="bm_sep"></span><? endif ?>
+						<? endif ?>
+						<? if ($mc_max): ?>
 						<? foreach ($mc_list as $mc_no => $mc_d): ?>
 							<a class="ctab <?=($mc_no == $mc_cur ? 'ctab_act' : '')?> <?=((int)$mc_d['cnt'] ? '' : 'ctab_empty')?>" href="/cashbox/?cart=<?=$mc_no?>"><span><?=t::w('Kassa', 'Касса')?>-<?=$mc_no?></span><b class="ctab_n"><?=(int)$mc_d['cnt']?></b><? if (!(int)$mc_d['cnt'] && count($mc_list) > 1): ?><i class="ctab_x" data-no="<?=$mc_no?>" title="<?=htmlspecialchars(t::w('Close kassa', 'Кассаны жабу'))?>">&times;</i><? endif ?></a>
 						<? endforeach ?>
@@ -131,6 +157,7 @@
 							<a class="ctab_add" href="/cashbox/?cart=new" target="_blank" title="<?=htmlspecialchars(t::w('Open new kassa', 'Жаңа касса ашу'))?>"><i class="fal fa-plus"></i></a>
 						<? endif ?>
 						<span class="ctab_cnt"><?=count($mc_list)?>/<?=$mc_max?></span>
+						<? endif ?>
 					</div>
 				<? endif ?>
 
@@ -280,8 +307,9 @@
 						$is_edit = !empty($cashbox_d['paid']); // «Өзгерту»: тапсырыстың бұрынғы мәндері таңдалып тұрады
 						if ($is_edit && @$cashbox_d['branch_id']) $sel_branch = $cashbox_d['branch_id'];
 						if (count($branch_list) == 1) $sel_branch = $branch_list[0]['id'];
+						if (bmenu::$on) $sel_branch = $is_edit && @$cashbox_d['branch_id'] ? $cashbox_d['branch_id'] : bmenu::$br; // бөлек мәзір: тапсырыс мәзірдің точкасына
 						// company.show_branch = 0 болса точка таңдауы жасырылады, кассирдің өз точкасы қойылады (баған жоқ не бос болса — көрінеді)
-						$branch_hide = count($branch_list) < 2 || (isset($cmp['show_branch']) && $cmp['show_branch'] !== null && (int)$cmp['show_branch'] === 0);
+						$branch_hide = count($branch_list) < 2 || bmenu::$on || (isset($cmp['show_branch']) && $cmp['show_branch'] !== null && (int)$cmp['show_branch'] === 0);
 						if ($branch_hide && !$sel_branch && $branch_list) $sel_branch = $branch_list[0]['id'];
 					?>
 					<div class="form_im form_imss sel_branch <?=($branch_hide ? 'dsp_n' : '')?>" data-val="<?=$sel_branch?>">

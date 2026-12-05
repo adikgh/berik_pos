@@ -100,6 +100,10 @@ jQuery(function ($) {
 		// Іздегенде нәтиже басынан көрінсін
 		$('.hup_search_inp').on('input', function () { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' }) })
 
+		// Точка чиптері (точка бойынша бөлек мәзір): телефонда себет терезесінде емес, мәзірдің үстінде, көлденең жылжиды
+		var $bm = $('.cash_bl1 .bm_bar').first()
+		if ($bm.length) { $bm.siblings('.bm_sep').remove(); $('<div class="posm_bm"></div>').append($bm).insertBefore($('.hup_rct').first().parent()) }
+
 		// Себет терезесі
 		var $cart = sheet('posm_cart', T('Cart', 'Себет') + '<small class="posm_cart_n"></small>')
 		$cart.append($('.cash_bl1').first())

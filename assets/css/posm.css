@@ -398,3 +398,9 @@ body.posm .or_card .or_paybox .uc_uil2_trt3{ flex: 1 1 auto !important; width: a
 body.posm .or_card .or_paybox .uc_uil2_trt2:not(:empty) + .uc_uil2_trt3::before{ content: '\2212\00a0'; }
 body.posm .or_card .or_paybox .or_paym .uc_uil2_trt3{ white-space: normal; line-height: 1.3; }
 body.posm .or_card .uc_uil2_raz.or_items{ margin: 12px 0 0 !important; padding: 12px 0 0 !important; width: auto !important; }
+
+/* Точка чиптері мәзірдің үстінде: бір қатар, көлденең жылжиды, атау кесілмейді */
+body.posm .posm_bm{ overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0 0 8px; }
+body.posm .posm_bm::-webkit-scrollbar{ display: none; }
+body.posm .posm_bm .bm_bar{ flex-wrap: nowrap; width: max-content; }
+body.posm .posm_bm .bm_i{ height: 40px; padding: 0 14px; font-size: 14px; }
