@@ -38,7 +38,15 @@ if (!function_exists('tg_order_send')) {
 		$type = (int)$g('order_type');
 		$phone = preg_replace('/\D+/', '', (string)$g('phone'));
 		if (strlen($phone) == 10) $phone = '8'.$phone;
-		$txt = "<b>Тапсырыс:</b> #".$tg($o['number'])."\n";
+		// Точка белгісі «#Y-12» (ортақ нөмірде, order_num_mode = 1, белгі жоқ)
+		$pfx = '';
+		$br_c = tg_order_row("SELECT code FROM company_branch WHERE id = '".(int)$o['branch_id']."'");
+		if ($br_c && trim((string)$br_c['code']) !== '') {
+			$mcol = tg_order_q("SHOW COLUMNS FROM company LIKE 'order_num_mode'");
+			$mode = ($mcol && mysqli_num_rows($mcol)) ? (int)@tg_order_row("SELECT order_num_mode m FROM company WHERE id = '$cmp'")['m'] : 0;
+			if ($mode != 1) $pfx = trim((string)$br_c['code']);
+		}
+		$txt = "<b>Тапсырыс:</b> #".$tg($pfx.$o['number'])."\n";
 		$info = [
 			'Точка'     => $branch_name,
 			'Формат'    => ($type_names[$type] ?? '').($type == 3 && trim((string)$g('service')) !== '' ? ' ('.$g('service').')' : ''),

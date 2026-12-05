@@ -27,13 +27,13 @@
 	$cnt = count($ids);
 	$items = [];
 	if ($after > 0) {
-		$q = db::query("select o.id, o.number, o.total, o.order_type, o.source, o.ins_dt, o.additional, b.code from retail_orders o left join company_branch b on b.id = o.branch_id
+		$q = db::query("select o.id, o.number, o.branch_id, o.total, o.order_type, o.source, o.ins_dt, o.additional from retail_orders o
 			where o.id > '$after' and $where and o.order_status = 1 and $day order by o.id asc limit 20");
 		$tn = [1 => 'Жеткізу', 2 => 'Өзі алып кетеді', 3 => 'Сервис', 4 => 'Үстел (кафе)'];
 		while ($r = mysqli_fetch_assoc($q)) {
 			$items[] = [
 				'id' => (int)$r['id'],
-				'number' => (string)$r['code'].$r['number'],
+				'number' => fun::onum($r),
 				'total' => (int)$r['total'],
 				'type' => $tn[(int)$r['order_type']] ?? '',
 				'src' => $r['source'] === 'qr' ? 'QR меню' : 'Жеке кабинет',

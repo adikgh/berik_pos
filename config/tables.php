@@ -61,7 +61,7 @@ class tbl {
 	public static function busy($cid, $except = 0) {
 		$r = [];
 		if (!self::ok()) return $r;
-		$q = self::q("select id, number, total, table_id from retail_orders where company_id = '".(int)$cid."' and table_id is not null and order_type = 4 and paid = 1
+		$q = self::q("select id, number, branch_id, total, table_id from retail_orders where company_id = '".(int)$cid."' and table_id is not null and order_type = 4 and paid = 1
 			and (order_status is null or order_status not in (4, 5, 6, 10)) and ins_dt >= now() - interval 18 hour and id != '".(int)$except."' order by id desc");
 		while ($q && $x = mysqli_fetch_assoc($q)) if (!isset($r[(int)$x['table_id']])) $r[(int)$x['table_id']] = $x;
 		return $r;

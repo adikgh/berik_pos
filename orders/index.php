@@ -12,11 +12,19 @@
 
 
 
-	// company.show_branch = 0: точка сүзгісі жасырылады, кассир тек өз точкасын көреді (URL арқылы да басқасы ашылмайды)
-	$branch_lock = isset($cmp['show_branch']) && $cmp['show_branch'] !== null && (int)$cmp['show_branch'] === 0;
-	if ($branch_lock) $_GET['branch'] = (int)$branch;
+	// Точкаға бекітілген оператор (company_staff.branch_id) тек өз точкасының тапсырыстарын көреді (URL арқылы да басқасы ашылмайды).
+	// Точкасы жоқ оператор (Барлық точка) барлық точканы көреді, әдепкі — «Барлығы». Кассада таңдалған точка (pos_mb) мұнда әсер етпейді.
+	// 2026-12-05: бұрын show_branch = 0 болса, точкасы жоқ оператор кассадағы соңғы точкаға құлыпталып қалатын.
+	$own_branch = (int)@$user_right['branch_id'];
+	$branch_lock = $own_branch > 0;
+	if ($branch_lock) $_GET['branch'] = $own_branch;
 	// Точка біреу ғана болса, сүзгі шықпайды
-	$branch_cnt = mysqli_num_rows(db::query("select id from company_branch where company_id = '$company'"));
+	$br_names = [];
+	$brq = db::query("select id, name from company_branch where company_id = '$company' order by number asc, id asc");
+	while ($brq && $brr = mysqli_fetch_assoc($brq)) $br_names[(int)$brr['id']] = $brr['name'];
+	$branch_cnt = count($br_names);
+	if (@$_GET['branch'] && !isset($br_names[(int)$_GET['branch']])) unset($_GET['branch']);
+	if (@$_GET['branch']) $_GET['branch'] = (int)$_GET['branch'];
 
    	$type = @$_GET['type'];
 
@@ -40,9 +48,9 @@
 	if (@$_GET['pre']) $dt_cond = "(ins_dt > '$now_dt' and preorder_dt is not null and preorder_dt != '')";
 	// Төленбеген: таңдалған күннің төленбеген тапсырыстары (?unpaid=1), отказдар есепке кірмейді
 	$unp_cond = "payment_method = 'unpaid' and (order_status is null or order_status not in (5, 6, 10))";
-	$unp_cnt = mysqli_num_rows(db::query("select id from retail_orders where company_id = '$company'".($branch_lock ? " and branch_id = '".(int)$branch."'" : "")." and ins_dt BETWEEN '$start_cdate' and '$end_cdate' and $unp_cond"));
+	$unp_cnt = mysqli_num_rows(db::query("select id from retail_orders where company_id = '$company'".($branch_lock ? " and branch_id = '$own_branch'" : "")." and ins_dt BETWEEN '$start_cdate' and '$end_cdate' and $unp_cond"));
 	if (@$_GET['unpaid']) $dt_cond .= " and $unp_cond";
-	$pre_cnt = mysqli_num_rows(db::query("select id from retail_orders where company_id = '$company'".($branch_lock ? " and branch_id = '".(int)$branch."'" : "")." and ins_dt > '$now_dt' and preorder_dt is not null and preorder_dt != ''"));
+	$pre_cnt = mysqli_num_rows(db::query("select id from retail_orders where company_id = '$company'".($branch_lock ? " and branch_id = '$own_branch'" : "")." and ins_dt > '$now_dt' and preorder_dt is not null and preorder_dt != ''"));
 
 	if (@$_GET['branch']) {
 		$sbranch = $_GET['branch'];
@@ -142,15 +150,15 @@
 						<? endif ?>
 					<? endif ?>
 
-					<div class="uc_uin_other <?=($branch_lock || $branch_cnt < 2 ? 'dsp_n' : '')?>">
-						<select name="type" class="on_sort_branch" >
-							<option data-id="" value=""><?=t::w('Branch: all', 'Точка: барлығы')?></option>
-							<? $уbranch = db::query("select * from company_branch where company_id = '$company' order by number asc"); ?>
-							<? while ($branch_d = mysqli_fetch_assoc($уbranch)): ?>
-								<option data-id="<?=$branch_d['id']?>" <?=(@$_GET['branch'] == $branch_d['id']?'selected':'')?> value=""><?=$branch_d['name']?></option>
-							<? endwhile ?>
-						</select>
+					<? if (!$branch_lock && $branch_cnt > 1): // точка сүзгісі: Барлығы | Точка 1 | Точка 2 (басқа сүзгілер сақталады) ?>
+					<div class="uc_uin_other or_brs">
+						<? $bq_all = $_GET; unset($bq_all['branch']); $cur_br = (int)@$_GET['branch']; ?>
+						<a class="pre_tab <?=(!$cur_br ? 'pre_tab_act' : '')?>" href="/orders/<?=($bq_all ? '?'.htmlspecialchars(http_build_query($bq_all)) : '')?>"><i class="fal fa-store"></i> <?=t::w('All', 'Барлығы')?></a>
+						<? foreach ($br_names as $bid => $bnm): $bq = $bq_all; $bq['branch'] = $bid; ?>
+						<a class="pre_tab <?=($cur_br == $bid ? 'pre_tab_act' : '')?>" href="/orders/?<?=htmlspecialchars(http_build_query($bq))?>"><?=htmlspecialchars($bnm)?></a>
+						<? endforeach ?>
 					</div>
+					<? endif ?>
 
 					<div class="uc_uin_other">
 						<select name="type" class="on_sort_type" data-order-id="<?=$buy_d['id']?>" >

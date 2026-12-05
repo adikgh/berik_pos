@@ -239,7 +239,7 @@
          $acc = "coalesce(l.ins_dt, o.ins_dt)";
          $tt = "(date($acc) = date(o.ins_dt) or date($acc - interval 6 hour) = date(o.ins_dt - interval 6 hour))";
          $nq = mysqli_fetch_assoc(db::query("select max(o.number) m from retail_orders o left join retail_orders_log l on l.order_id = o.id and l.field = 'created'
-            where o.company_id = '$company' and o.branch_id = '$order_branch' and o.id != '".(int)$id."'
+            where o.company_id = '$company'".(fun::onum_mode($company) == 1 ? '' : " and o.branch_id = '".(int)$order_branch."'")." and o.id != '".(int)$id."'
             and ((not $pre_w and o.ins_dt BETWEEN '$n_start' and '$n_end')
               or ($pre_w and $tt and $acc BETWEEN '$n_start' and '$n_end')
               or ($pre_w and not $tt and o.ins_dt BETWEEN '$n_start' and '$n_end'))"));
@@ -454,7 +454,7 @@
             $items .= "• ".$tg($pr_d['name_kz'] ?: $pr_d['name_ru']).": ".(int)$op_d['quantity']." × ".$tg_sum($op_d['price'])." = ".$tg_sum($line_sum)."\n";
          }
 
-         $txt = "<b>Тапсырыс:</b> #".$tg($cashbox_number)."\n";
+         $txt = "<b>Тапсырыс:</b> #".$tg(fun::onum_pfx($order_branch).$cashbox_number)."\n";
          $info = [
             'Точка'      => ($branch_d && $branch_cnt > 1) ? $branch_d['name'] : '',
             'Формат'     => ($type_names[(int)$order_type] ?? '').($order_type == 3 && $service !== '' ? ' ('.$service.')' : ''),

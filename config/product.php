@@ -171,7 +171,9 @@
 
 
 		public static function next_number_order($s, $e, $c, $b) {
-			$sql = db::query("SELECT * FROM `retail_orders` where `ins_dt` BETWEEN '$s' and '$e' and `company_id` = '$c' and `branch_id` = '$b' order by `number` desc limit 1");
+			// order_num_mode = 1: компанияның барлық точкасына бір ортақ күндік рет
+			$bw = fun::onum_mode($c) == 1 ? '' : " and `branch_id` = '".(int)$b."'";
+			$sql = db::query("SELECT * FROM `retail_orders` where `ins_dt` BETWEEN '$s' and '$e' and `company_id` = '$c'$bw order by `number` desc limit 1");
 			if (mysqli_num_rows($sql)) return (mysqli_fetch_assoc($sql))['number'] + 1; else return 1;
 		}
 		

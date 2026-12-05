@@ -420,8 +420,8 @@
 							<? foreach (tbl::zones(tbl::all($company)) as $zn => $zl): ?>
 								<? if ($zn !== ''): ?><div class="tb_zn"><?=htmlspecialchars($zn)?></div><? endif ?>
 								<? foreach ($zl as $tb): $tid = (int)$tb['id']; $bz = @$tb_busy[$tid]; ?>
-								<button type="button" class="tb_btn<?=($tb_cur == $tid ? ' tb_act' : '')?><?=($bz ? ' tb_busy' : '')?>" data-id="<?=$tid?>" data-name="<?=htmlspecialchars($tb['name'])?>" data-branch="<?=(int)$tb['branch_id']?>"<?=($bz ? ' data-oid="'.(int)$bz['id'].'" data-n="'.(int)$bz['number'].'" data-s="'.(int)$bz['total'].'"' : '')?>>
-									<b><?=htmlspecialchars($tb['name'])?></b><?=($bz ? '<small>#'.(int)$bz['number'].' · '.number_format((int)$bz['total'], 0, '.', ' ').'</small>' : ($tb['seats'] ? '<small>'.(int)$tb['seats'].' <i class="fal fa-user"></i></small>' : ''))?>
+								<button type="button" class="tb_btn<?=($tb_cur == $tid ? ' tb_act' : '')?><?=($bz ? ' tb_busy' : '')?>" data-id="<?=$tid?>" data-name="<?=htmlspecialchars($tb['name'])?>" data-branch="<?=(int)$tb['branch_id']?>"<?=($bz ? ' data-oid="'.(int)$bz['id'].'" data-n="'.htmlspecialchars(fun::onum($bz)).'" data-s="'.(int)$bz['total'].'"' : '')?>>
+									<b><?=htmlspecialchars($tb['name'])?></b><?=($bz ? '<small>#'.htmlspecialchars(fun::onum($bz)).' · '.number_format((int)$bz['total'], 0, '.', ' ').'</small>' : ($tb['seats'] ? '<small>'.(int)$tb['seats'].' <i class="fal fa-user"></i></small>' : ''))?>
 								</button>
 								<? endforeach ?>
 							<? endforeach ?>

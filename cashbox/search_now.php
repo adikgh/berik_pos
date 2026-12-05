@@ -36,7 +36,7 @@
 		$t = strtotime($o['ins_dt']);
 		ob_start(); ?>
 		<div class="ui_o">
-			<div class="ui_o_nmb"><?=($o['number'] ?: '—')?></div>
+			<div class="ui_o_nmb"><?=($o['number'] ? htmlspecialchars(fun::onum($o)) : '—')?></div>
 			<div class="ui_o_c">
 				<div class="ui_o_top">
 					<b><?=$sum($o['total'])?></b>
