@@ -86,7 +86,7 @@
 
 
 	// 
-	$catalog_id = @mysqli_fetch_assoc(db::query("select * from product_catalog where company_id = '$company' and arh is null".bmenu::sql()." order by number asc limit 1"))['id'];
+	$catalog_id = @mysqli_fetch_assoc(db::query("select * from product_catalog where company_id = '$company' and arh is null".bmenu::sql()." order by ".bmenu::cat_order()." limit 1"))['id'];
 	if (@$_SESSION['catalog_id'] && (!bmenu::$on || mysqli_num_rows(db::query("select id from product_catalog where id = '".(int)$_SESSION['catalog_id']."' and company_id = '$company'".bmenu::sql())))) $catalog_id = $_SESSION['catalog_id'];
 
 
@@ -126,7 +126,7 @@
 				</div>
 				<div class="">
 					<div class="hup_rct">
-						<? $catalog = db::query("select * from product_catalog where company_id = '$company' and type = 'main' and arh is null".bmenu::sql()." order by number asc"); ?>
+						<? $catalog = db::query("select * from product_catalog where company_id = '$company' and type = 'main' and arh is null".bmenu::sql()." order by ".bmenu::cat_order()); ?>
 						<? while ($catalog_d = mysqli_fetch_assoc($catalog)): ?>
 							<? if ($catalog_d['id'] == $catalog_id) $cc_act = $catalog_d['color']; ?>
 							<div class="hup_rcti catalog_ubd <?=($catalog_d['id']==$catalog_id?'hup_rcti_act':'')?>" data-cashbox-id="<?=$cashbox_id?>" data-id="<?=$catalog_d['id']?>"  style="background:<?=$catalog_d['color']?>"><?=$catalog_d['name_'.$lang]?></div>

@@ -62,6 +62,10 @@
 			return 'branch';
 		}
 
+		// Санат реті (2026-12-05): әр точканың өз реті — алдымен точканың өз санаттары, соңынан «Барлық точка» (NULL) санаттары
+		public static function cat_order() {
+			return self::$on ? "branch_id is null asc, number asc, id asc" : "number asc";
+		}
 		// SQL сүзгі: " and (p.branch_id is null or p.branch_id = N)"
 		public static function sql($a = '') {
 			if (!self::$on) return '';
