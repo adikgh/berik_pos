@@ -106,7 +106,9 @@
     </div>
     <? if ($on('show_type') && $cashbox_d['order_type'] > 1): ?>
         <? $type = fun::order_type($cashbox_d['order_type']) ?>
-        <div class="soboi"><?=$type['name']?></div>
+        <div class="soboi"><?=$type['name']?><?=(trim((string)@$cashbox_d['table_name']) !== '' ? ' · '.t::w('tb:Table', 'Үстел').' '.htmlspecialchars($cashbox_d['table_name']) : '')?></div>
+    <? elseif (trim((string)@$cashbox_d['table_name']) !== ''): ?>
+        <div class="soboi"><?=t::w('tb:Table', 'Үстел').' '.htmlspecialchars($cashbox_d['table_name'])?></div>
     <? endif ?>
 
     
@@ -244,7 +246,9 @@
     </div>
     <? if ($on('k_show_type')): ?>
         <? $type = fun::order_type($cashbox_d['order_type']) ?>
-        <? if (!empty($type['name'])): ?><div class="soboi"><?=$type['name']?></div><? endif ?>
+        <? if (!empty($type['name'])): ?><div class="soboi"><?=$type['name']?><?=(trim((string)@$cashbox_d['table_name']) !== '' ? ' · '.t::w('tb:Table', 'Үстел').' '.htmlspecialchars($cashbox_d['table_name']) : '')?></div><? endif ?>
+    <? elseif (trim((string)@$cashbox_d['table_name']) !== ''): ?>
+        <div class="soboi"><?=t::w('tb:Table', 'Үстел').' '.htmlspecialchars($cashbox_d['table_name'])?></div>
     <? endif ?>
 
     <div class="head2">
