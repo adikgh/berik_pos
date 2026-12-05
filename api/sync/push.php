@@ -50,6 +50,9 @@
 				$p['order_id'] = $sid;
 				save_row('retail_orders_products', $p);
 			}
+			// Бір тапсырыс = бір точка (2026-12-05): құрылғының точкасынан басқа точканың тағамы бар заказ қабылданбайды
+			if (has_col('product', 'branch_id') && row("SELECT p.id FROM retail_orders_products op JOIN product p ON p.id = op.product_id
+				WHERE op.order_id = '$sid' AND p.branch_id IS NOT NULL AND p.branch_id != '$branch' LIMIT 1")) throw new Exception('branch_mix');
 
 			// Тарих: тек әлі жоқ жазбалар қосылады
 			if (table_exists('retail_orders_log')) foreach ((array)@$o['log'] as $l) {

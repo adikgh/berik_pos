@@ -17,3 +17,6 @@ $(document).on('click', '.ctab_x', function (e) {
 		error: function () { tab.removeClass('ctab_busy') }
 	})
 })
+
+// Бір тапсырыс = бір точка: бос касса жоқ болса басқа точка чипі өшік, басса — ескерту
+$(document).on('click', '.bm_off', function () { if (typeof mess == 'function') mess($(this).attr('data-msg')) })

@@ -43,6 +43,7 @@
 		$oid = strip_tags($_POST['oid']);
       if ($g = cart_guard($oid)) exit($g);
       if (stopl::is($company, (int)$pid)) exit('stop'); // стоп-листте
+      if ($g = bmenu::guard_add($oid, $pid)) exit($g); // бір тапсырыс = бір точка
       $pitem_d = product::product($pid);
       if ($pitem_d['price']) $price = $pitem_d['price']; else $price = 0;
 
@@ -71,6 +72,7 @@
          $pitem_id = $pitem_d['id'];
          $product_d = product::product($pitem_d['product_id']);
          $product_id = $pitem_d['product_id'];
+         if ($g = bmenu::guard_add($oid, $product_id)) exit($g); // бір тапсырыс = бір точка
          if ($pitem_d['price']) $price = $pitem_d['price']; else $price = 0;
 
          $quantity = db::query("select * from product_item_quantity where item_id = '$pitem_id' and quantity != 0 limit 1");
@@ -188,6 +190,11 @@
       if ($type != 'ubd' && (int)@mysqli_fetch_assoc(db::query("select paid from retail_orders where id = '".(int)$id."' limit 1"))['paid'] == 1) exit('paid');
 		$order_type = @strip_tags($_POST['order_type']);
 		$order_branch = @strip_tags($_POST['order_branch']);
+		// Бір тапсырыс = бір точка (2026-12-05): екі точканың тағамы бір тапсырыста сақталмайды/төленбейді,
+		// тапсырыстың точкасы тағамдардың точкасымен бірдей болуы керек
+		$ob_list = bmenu::order_branches($id);
+		if (count($ob_list) > 1) exit('branch_mix');
+		if ($ob_list && (int)$order_branch && (int)$order_branch != $ob_list[0]) exit('branch_mix');
 		// Адрес тек курьер жеткізуге (1) керек: Собой, Кафе, Сервисте адрес жазылмайды
 		$no_addr = ($order_type !== '' && (int)$order_type != 1);
 		if ($no_addr) { $address = ''; $floor = ''; $apt = ''; $floor_apt = ''; }

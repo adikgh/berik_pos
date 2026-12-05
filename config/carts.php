@@ -25,19 +25,28 @@
 			if (self::ready()) {
 				$r = mysqli_fetch_assoc(db::query("select multi_cart, multi_cart_max from company where id = '$company' limit 1"));
 				if ($r && (int)$r['multi_cart']) $m = max(2, min(self::LIMIT, (int)$r['multi_cart_max'] ?: self::LIMIT));
+				// Точка бойынша бөлек мәзір (branch_menu) және оператор точкаға бекітілмеген: бір тапсырыс = бір точка болғандықтан,
+				// басқа точканың тағамы бөлек кассада ашылады. multi_cart өшік болса да әр точкаға кемінде бір касса.
+				if (class_exists('bmenu') && bmenu::$on && !bmenu::$lock && count(bmenu::$list) > 1) {
+					if (!$m) self::$auto[$company] = true;
+					$m = max($m, min(self::LIMIT, count(bmenu::$list)));
+				}
 			}
 			return self::$cfg[$company] = $m;
 		}
+		// Кассалар тек точка үшін қосылған (multi_cart өшік): «+ жаңа касса» жоқ, табтар екінші касса болғанда ғана көрінеді
+		public static $auto = [];
+		public static function auto($company) { self::max($company); return !empty(self::$auto[(int)$company]); }
 		public static function on($company) { return self::max($company) > 0; }
 
 		// Кассирдің ашық кассалары: [cart_no => [id, cart_no, cnt, total]]
 		public static function open($user_id, $company) {
 			$user_id = (int)$user_id; $company = (int)$company; $list = [];
 			if (!$user_id || !self::ready()) return $list;
-			$q = db::query("select o.id, o.cart_no, coalesce(sum(p.quantity), 0) cnt, coalesce(sum(p.quantity * p.price), 0) total
+			$q = db::query("select o.id, o.cart_no, o.branch_id, coalesce(sum(p.quantity), 0) cnt, coalesce(sum(p.quantity * p.price), 0) total
 				from retail_orders o left join retail_orders_products p on p.order_id = o.id
 				where o.user_id = '$user_id' and o.company_id = '$company' and o.paid = 0 and o.cart_no > 0
-				group by o.id, o.cart_no order by o.cart_no asc, o.id asc");
+				group by o.id, o.cart_no, o.branch_id order by o.cart_no asc, o.id asc");
 			while ($q && ($r = mysqli_fetch_assoc($q))) if (!isset($list[(int)$r['cart_no']])) $list[(int)$r['cart_no']] = $r;
 			return $list;
 		}

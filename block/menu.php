@@ -16,6 +16,8 @@
 								require_once __DIR__.'/../config/carts.php';
 								$mc_mx = carts::max($company);
 								if ($mc_mx && empty($mc_list)) $mc_list = carts::open($user_id, $company);
+								$mc_au = $mc_mx && carts::auto($company); // кассалар тек точка үшін: тізім екінші касса болғанда, «жаңа касса» жоқ
+								if ($mc_au && count($mc_list) < 2) $mc_mx = 0;
 							?>
 							<a class="mp_topi <?=($menu_name=='cashbox'?'mp_topi_act':'')?> <?=($mc_mx?'mc_dd_btn':'')?>" href="/cashbox/"><i class="fal fa-plus-circle"></i><span><?=t::w('New order', 'Жаңадан қосу')?></span><? if ($mc_mx): ?><i class="fal fa-angle-down mc_car"></i><? endif ?></a>
 							<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?branch=<?=$branch?>"><i class="fal fa-receipt"></i><span><?=t::w('Orders', 'Тапсырыстар')?></span><b class="onn_cnt"></b></a>
@@ -39,7 +41,8 @@
 										</a>
 									<? endforeach ?>
 								</div>
-								<? if (count($mc_list) < $mc_mx): ?>
+								<? if ($mc_au): ?>
+								<? elseif (count($mc_list) < $mc_mx): ?>
 									<a class="mc_dd_i mc_dd_new" href="/cashbox/?cart=new" target="_blank"><i class="fal fa-plus"></i> <?=t::w('Open new kassa', 'Жаңа касса ашу')?> (<?=count($mc_list)?>/<?=$mc_mx?>)</a>
 								<? else: ?>
 									<div class="mc_dd_i mc_dd_full"><?=t::w('All kassas are open', 'Барлық касса ашық')?> (<?=$mc_mx?>/<?=$mc_mx?>)</div>

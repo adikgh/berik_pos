@@ -36,6 +36,32 @@
 		if (!$mc_list) { carts::create($user_id, $company, $branch, 1); $mc_list = carts::open($user_id, $company); }
 		$mc_cur = isset($_GET['cart']) ? (int)$_GET['cart'] : (int)@$_SESSION['cart_no'];
 		if (!isset($mc_list[$mc_cur])) { reset($mc_list); $mc_cur = (int)key($mc_list); if (isset($_GET['cart'])) { header('location: /cashbox/?cart='.$mc_cur); exit(); } } // төленген/жабылған касса болса, біріншісіне
+		// Бір тапсырыс = бір точка (2026-12-05). Әр касса өз точкасын есте сақтайды (retail_orders.branch_id).
+		// Точка чипі басылса (?mb=): касса бос болса — точкасы ауысады; тағамы бар болса — сол точканың ашық кассасына
+		// не жаңа бос кассаға өтеміз; бос орын жоқ болса — ауыстырмаймыз.
+		if (bmenu::$on && !bmenu::$lock) {
+			$mc_b = (int)$mc_list[$mc_cur]['branch_id'];
+			$mb = isset($_GET['mb']) && isset(bmenu::$list[(int)$_GET['mb']]) ? (int)$_GET['mb'] : 0;
+			if ($mb && $mb != $mc_b) {
+				$mc_go = $mc_cur;
+				if (!(int)$mc_list[$mc_cur]['cnt']) db::query("UPDATE `retail_orders` SET `branch_id` = '$mb' WHERE `id` = '".(int)$mc_list[$mc_cur]['id']."' and paid = 0");
+				else {
+					$mc_go = 0;
+					foreach ($mc_list as $n => $d) if ((int)$d['branch_id'] == $mb && (!$mc_go || !(int)$d['cnt'])) { $mc_go = $n; if (!(int)$d['cnt']) break; }
+					if (!$mc_go && ($n = carts::free_no($mc_list, $mc_max))) {
+						carts::create($user_id, $company, $mb, $n); $mc_go = $n;
+						$_SESSION['bm_toast'] = bmenu::$list[$mb].' '.t::w('for', 'үшін').' '.t::w('Kassa', 'Касса').'-'.$n.' '.t::w('opened', 'ашылды');
+					}
+					if (!$mc_go) { $mc_go = $mc_cur; bmenu::remember($mc_b); $_SESSION['bm_toast'] = t::w('Finish this order first', 'Алдымен осы тапсырысты аяқтаңыз'); }
+				}
+				$_SESSION['cart_no'] = $mc_go;
+				header('location: /cashbox/?cart='.$mc_go); exit();
+			}
+			if (isset(bmenu::$list[$mc_b])) bmenu::$br = $mc_b; // мәзір — осы кассаның точкасынан
+			elseif (!(int)$mc_list[$mc_cur]['cnt']) db::query("UPDATE `retail_orders` SET `branch_id` = '".(int)bmenu::$br."' WHERE `id` = '".(int)$mc_list[$mc_cur]['id']."' and paid = 0");
+			bmenu::remember(bmenu::$br);
+			$branch = bmenu::$br;
+		}
 		$_SESSION['cart_no'] = $mc_cur;
 		if (!isset($_GET['cart'])) { header('location: /cashbox/?cart='.$mc_cur); exit(); } // әр вкладка өз кассасына бекітіледі
 		$cashbox = db::query("select * from retail_orders where id = '".(int)$mc_list[$mc_cur]['id']."'");
@@ -133,33 +159,46 @@
 						.bm_i i{ color: var(--bp-muted, #767c78); }
 						.bm_act, .bm_act:hover{ background: #e3f5ec; border-color: var(--bp-green, #10a96a); color: var(--bp-green, #10a96a); }
 						.bm_act i{ color: var(--bp-green, #10a96a); }
+						.bm_off{ opacity: .45; cursor: not-allowed; }
+						.ctab_br{ font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background: #e3f5ec; color: var(--bp-green, #10a96a); white-space: nowrap; }
 						.bm_sep{ flex-shrink: 0; width: 1px; height: 28px; margin: 0 4px; background: var(--bp-line, #e6e8e4); }
 						.bm_only{ display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--bp-line, #e6e8e4); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
 					</style>
 				<? endif ?>
-				<? if ($mc_max || $bm_show): ?>
+				<? // multi_cart өшік, кассалар тек точка үшін (carts::auto): табтар екінші касса ашылғанда ғана, «+» жоқ
+					$mc_auto = $mc_max && carts::auto($company);
+					$mc_tabs = $mc_max && (!$mc_auto || count($mc_list) > 1);
+					$mc_full = $mc_max && (int)@$mc_list[$mc_cur]['cnt'] && !carts::free_no($mc_list, $mc_max);
+				?>
+				<? if ($mc_tabs || $bm_show): ?>
 					<? // Касса қатарлары: себеттің үстінде. Себет фонда жаңарғанда бұл да жаңарады (тағам саны) ?>
-					<div class="<?=($mc_max ? 'ctab_bar' : 'bm_only')?>">
+					<div class="<?=($mc_tabs ? 'ctab_bar' : 'bm_only')?>">
 						<? if ($bm_show): ?>
 							<div class="bm_bar">
 								<? foreach (bmenu::$list as $bm_id => $bm_n): ?>
+									<? // басқа точканың кассасы бар ма (тағамы бар кассадан сонда өтеміз)
+										$bm_has = false; foreach ($mc_list as $d) if ((int)$d['branch_id'] == $bm_id) $bm_has = true; ?>
 									<? if (bmenu::$lock): if ($bm_id == bmenu::$br): ?><span class="bm_i bm_act" title="<?=htmlspecialchars(t::w('Branch is fixed for this operator', 'Бұл операторға точка бекітілген'))?>"><i class="fal fa-lock"></i><?=htmlspecialchars($bm_n)?></span><? endif ?>
 									<? elseif ($bm_id == bmenu::$br || @$_GET['id']): ?><span class="bm_i<?=($bm_id == bmenu::$br ? ' bm_act' : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></span>
+									<? elseif ($mc_full && !$bm_has): ?><span class="bm_i bm_off" data-msg="<?=htmlspecialchars(t::w('Finish this order first', 'Алдымен осы тапсырысты аяқтаңыз'))?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></span>
 									<? else: ?><a class="bm_i" href="/cashbox/?mb=<?=$bm_id?><?=($mc_cur ? '&cart='.$mc_cur : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></a><? endif ?>
 								<? endforeach ?>
 							</div>
-							<? if ($mc_max): ?><span class="bm_sep"></span><? endif ?>
+							<? if ($mc_tabs): ?><span class="bm_sep"></span><? endif ?>
 						<? endif ?>
-						<? if ($mc_max): ?>
+						<? if ($mc_tabs): ?>
 						<? foreach ($mc_list as $mc_no => $mc_d): ?>
-							<a class="ctab <?=($mc_no == $mc_cur ? 'ctab_act' : '')?> <?=((int)$mc_d['cnt'] ? '' : 'ctab_empty')?>" href="/cashbox/?cart=<?=$mc_no?>"><span><?=t::w('Kassa', 'Касса')?>-<?=$mc_no?></span><b class="ctab_n"><?=(int)$mc_d['cnt']?></b><? if (!(int)$mc_d['cnt'] && count($mc_list) > 1): ?><i class="ctab_x" data-no="<?=$mc_no?>" title="<?=htmlspecialchars(t::w('Close kassa', 'Кассаны жабу'))?>">&times;</i><? endif ?></a>
+							<a class="ctab <?=($mc_no == $mc_cur ? 'ctab_act' : '')?> <?=((int)$mc_d['cnt'] ? '' : 'ctab_empty')?>" href="/cashbox/?cart=<?=$mc_no?>"><span><?=t::w('Kassa', 'Касса')?>-<?=$mc_no?></span><? if ($bm_show && isset(bmenu::$list[(int)$mc_d['branch_id']])): ?><em class="ctab_br"><?=htmlspecialchars(bmenu::$list[(int)$mc_d['branch_id']])?></em><? endif ?><b class="ctab_n"><?=(int)$mc_d['cnt']?></b><? if (!(int)$mc_d['cnt'] && count($mc_list) > 1): ?><i class="ctab_x" data-no="<?=$mc_no?>" title="<?=htmlspecialchars(t::w('Close kassa', 'Кассаны жабу'))?>">&times;</i><? endif ?></a>
 						<? endforeach ?>
-						<? if (count($mc_list) < $mc_max): ?>
+						<? if (!$mc_auto && count($mc_list) < $mc_max): ?>
 							<a class="ctab_add" href="/cashbox/?cart=new" target="_blank" title="<?=htmlspecialchars(t::w('Open new kassa', 'Жаңа касса ашу'))?>"><i class="fal fa-plus"></i></a>
 						<? endif ?>
-						<span class="ctab_cnt"><?=count($mc_list)?>/<?=$mc_max?></span>
+						<? if (!$mc_auto): ?><span class="ctab_cnt"><?=count($mc_list)?>/<?=$mc_max?></span><? endif ?>
 						<? endif ?>
 					</div>
+				<? endif ?>
+				<? if ($bm_toast = @$_SESSION['bm_toast']): unset($_SESSION['bm_toast']); ?>
+					<script>window.addEventListener('load', function () { if (window.mess) mess(<?=json_encode($bm_toast, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)?>) })</script>
 				<? endif ?>
 
 				<div class="cash_bl1_l">
