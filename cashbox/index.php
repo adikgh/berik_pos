@@ -123,8 +123,8 @@
 
 			<div class="cash_bl1">
 
-				<? // Точка бойынша бөлек мәзір: точка чиптері Касса-N табтарының жанында. Точкасы бекітулі оператор чипті көрмейді, өз мәзірі бірден ашылады.
-					$bm_show = bmenu::$on && !bmenu::$lock && count(bmenu::$list) > 1; ?>
+				<? // Точка бойынша бөлек мәзір: точка чиптері Касса-N табтарының жанында. Точкасы бекітулі оператор тек өз точкасын (құлыппен) көреді — ауыстыру үшін админ ▸ Жұмысшылар ▸ Точка: «Барлық точка».
+					$bm_show = bmenu::$on && count(bmenu::$list) > 1; ?>
 				<? if ($bm_show): ?>
 					<style>
 						.bm_bar{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -143,7 +143,8 @@
 						<? if ($bm_show): ?>
 							<div class="bm_bar">
 								<? foreach (bmenu::$list as $bm_id => $bm_n): ?>
-									<? if ($bm_id == bmenu::$br || @$_GET['id']): ?><span class="bm_i<?=($bm_id == bmenu::$br ? ' bm_act' : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></span>
+									<? if (bmenu::$lock): if ($bm_id == bmenu::$br): ?><span class="bm_i bm_act" title="<?=htmlspecialchars(t::w('Branch is fixed for this operator', 'Бұл операторға точка бекітілген'))?>"><i class="fal fa-lock"></i><?=htmlspecialchars($bm_n)?></span><? endif ?>
+									<? elseif ($bm_id == bmenu::$br || @$_GET['id']): ?><span class="bm_i<?=($bm_id == bmenu::$br ? ' bm_act' : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></span>
 									<? else: ?><a class="bm_i" href="/cashbox/?mb=<?=$bm_id?><?=($mc_cur ? '&cart='.$mc_cur : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></a><? endif ?>
 								<? endforeach ?>
 							</div>
