@@ -231,7 +231,7 @@
       $has_tr = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"));
       $red = 0;
       if ($m == 'red') { // RED: Сақтаудағыдай — жалпы сомаға company.red пайызы қосылады, ақша Kaspi арқылы (qr болып жазылады)
-         $cm = fun::company($company); $red_pct = isset($cm['red']) ? (int)$cm['red'] : 10;
+         $cm = fun::company($company); if (class_exists('bt')) $cm = bt::ot((int)$company, (int)@$old['branch_id'], $cm); $red_pct = isset($cm['red']) ? (int)$cm['red'] : 10;
          if ($red_pct <= 0) { echo 'none'; exit(); }
          $red = (int)round($total * $red_pct / 100);
          $total += $red; $m = 'qr';
@@ -282,7 +282,7 @@
          $red = 0;
          if ($amt > 0 && $m == 'red') { // RED: тек толық сомаға, company.red пайызы қосылады, ақша Kaspi арқылы (pay_qr)
             if ($amt != $total) { echo 'red_full'; exit(); }
-            $cm = fun::company($company); $red_pct = isset($cm['red']) ? (int)$cm['red'] : 10;
+            $cm = fun::company($company); if (class_exists('bt')) $cm = bt::ot((int)$company, (int)@$old['branch_id'], $cm); $red_pct = isset($cm['red']) ? (int)$cm['red'] : 10;
             if ($red_pct <= 0) { echo 'none'; exit(); }
             $red = (int)round($total * $red_pct / 100);
             $total += $red; $amt = $total;

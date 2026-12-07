@@ -23,7 +23,9 @@
 			if (isset(self::$cfg[$company])) return self::$cfg[$company];
 			$m = 0;
 			if (self::ready()) {
-				$r = mysqli_fetch_assoc(db::query("select multi_cart, multi_cart_max from company where id = '$company' limit 1"));
+				$r = mysqli_fetch_assoc(db::query("select id, multi_cart, multi_cart_max from company where id = '$company' limit 1"));
+				global $user_right; // 2+ точка: оператордың точкасының баптауы
+				if ($r && class_exists('bt') && (int)@$user_right['branch_id']) $r = bt::ot($company, (int)$user_right['branch_id'], $r);
 				if ($r && (int)$r['multi_cart']) $m = max(2, min(self::LIMIT, (int)$r['multi_cart_max'] ?: self::LIMIT));
 				// Точка бойынша бөлек мәзір (branch_menu) және оператор точкаға бекітілмеген: бір тапсырыс = бір точка болғандықтан,
 				// басқа точканың тағамы бөлек кассада ашылады. multi_cart өшік болса да әр точкаға кемінде бір касса.

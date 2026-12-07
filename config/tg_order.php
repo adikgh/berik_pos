@@ -89,9 +89,10 @@ if (!function_exists('tg_order_send')) {
 	// Компанияның тапсырыс тобына жібереді (company.chat_send = 1 болса). true — жіберілді
 	function tg_order_send($id, $note = '') {
 		$id = (int)$id;
-		$o = tg_order_row("SELECT company_id FROM retail_orders WHERE id = '$id' LIMIT 1");
+		$o = tg_order_row("SELECT company_id, branch_id FROM retail_orders WHERE id = '$id' LIMIT 1");
 		if (!$o) return false;
-		$cmp = tg_order_row("SELECT chat_id, chat_send FROM company WHERE id = '".(int)$o['company_id']."' LIMIT 1");
+		$cmp = tg_order_row("SELECT id, chat_id, chat_send FROM company WHERE id = '".(int)$o['company_id']."' LIMIT 1");
+		if ($cmp && class_exists('bt')) $cmp = bt::ot((int)$cmp['id'], (int)$o['branch_id'], $cmp); // 2+ точка: точканың тобы
 		if (!$cmp || (int)$cmp['chat_send'] != 1 || trim((string)$cmp['chat_id']) === '') return false;
 		$token = sys_set('tg_token');
 		if ($token === '' || !function_exists('curl_init')) return false;

@@ -54,5 +54,20 @@
 	foreach ((array)@$data['company_staff'] as $r) if ((int)@$r['user_id']) $uids[(int)$r['user_id']] = 1;
 	$data['user'] = $uids ? clean('user', rows("SELECT * FROM user WHERE id IN (".implode(',', array_keys($uids)).")"), $hide) : [];
 
+	// 2026-12-07: 2+ точкалы компанияда офлайн касса тек өз точкасын біледі: точканың өз баптаулары (тапсырыс түрлері, авто чек,
+	// Kaspi Red, жеткізу, Telegram) компания жолының үстіне, точканың чегі (receipt_cfg) компанияның чегінің үстіне жазылып жіберіледі
+	if ($branch && (int)@row("SELECT COUNT(*) n FROM company_branch WHERE company_id = '$company'")['n'] > 1 && !empty($data['company'][0]) && !empty($data['company_branch'][0])) {
+		$bw = $data['company_branch'][0];
+		foreach (['delivery', 'yourself', 'coffee', 'service', 'table_mode', 'type_def', 'print', 'red', 'multi_cart', 'multi_cart_max', 'kv', 'delivery_price', 'chat_id', 'chat_send', 'tg_title'] as $k)
+			if (isset($bw[$k]) && array_key_exists($k, $data['company'][0])) $data['company'][0][$k] = $bw[$k];
+		$own = isset($bw['receipt_cfg']) ? json_decode((string)$bw['receipt_cfg'], true) : null;
+		if (is_array($own) && $own) {
+			unset($own['logo']);
+			if (empty($data['company_receipt'])) $data['company_receipt'] = [['company_id' => $company, 'cfg' => '{}', 'logo' => null, 'upd_dt' => null]];
+			foreach ($data['company_receipt'] as &$rr) if ((int)$rr['company_id'] == $company) { $j = json_decode((string)$rr['cfg'], true); $rr['cfg'] = json_encode(array_merge(is_array($j) ? $j : [], $own), JSON_UNESCAPED_UNICODE); }
+			unset($rr);
+		}
+	}
+
 	out(['ok' => true, 'api' => SYNC_API_VER, 'no_clients' => true, 'time' => date('Y-m-d H:i:s'), 'company_id' => $company, 'branch_id' => $branch,
 		'device_id' => (int)$dev['id'], 'schema' => $schema, 'data' => $data]);

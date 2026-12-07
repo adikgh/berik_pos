@@ -47,7 +47,7 @@
 
     // Чек баптауы: админдегі «Чек» беті (company_receipt). Жоқ болса бұрынғы чек.
     require_once "../config/receipt.php";
-    $rc = receipt::get(@$cashbox_d['company_id']);
+    $rc = receipt::get(@$cashbox_d['company_id'], (int)@$cashbox_d['branch_id']); // 2+ точка: тапсырыс точкасының чегі
     $on = function ($k) use ($rc) { return !empty($rc[$k]); };
     $row = function ($k, $sum) use ($rc) { return $rc[$k] == 'always' || ($rc[$k] == 'nonzero' && (int)$sum > 0); };
     $L = function ($k) use ($rc) { return htmlspecialchars((string)$rc[$k]); };

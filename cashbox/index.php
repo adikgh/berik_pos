@@ -101,8 +101,8 @@
 	// Акциялар: админ жасаған % жеңілдік (бүгін белсенділері). Өзгертуде бұрынғы акция өшірілсе де тізімде қалады.
 	require_once "../config/promo.php";
 	require_once "../config/receipt.php";
-	$rc_kinds = implode(',', receipt::kinds($company)); // «...чек шығару»: қосулы чек түрлері (админ ▸ Чек)
-	$pr_list = promo::active($company);
+	$rc_kinds = implode(',', receipt::kinds($company, (int)@$user_right['branch_id'])); // «...чек шығару»: қосулы чек түрлері (админ ▸ Чек)
+	$pr_list = promo::active($company, (int)@$user_right['branch_id']); // 2+ точка: точканың акциялары
 	$pr_cur = promo::on() ? (int)@$cashbox_d['promo_id'] : 0;
 	if ($pr_cur && !in_array($pr_cur, array_map('intval', array_column($pr_list, 'id')))) $pr_list[] = ['id' => $pr_cur, 'name' => $cashbox_d['promo_name'], 'percent' => $cashbox_d['promo_percent']];
 	if ($pr_list) { $css[] = 'promo'; $js[] = 'promo'; }

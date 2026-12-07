@@ -435,6 +435,7 @@
          flush();
       }
 
+      if (class_exists('bt') && $order_branch) $cmp = bt::ot((int)$cmp['id'], (int)$order_branch, $cmp); // 2+ точка: точканың Telegram тобы
       if ($type != 'ubd' && $cmp['chat_send'] == 1) {
          $chat_id = $cmp['chat_id'];
          $tg = function ($v) { return htmlspecialchars(trim(strip_tags((string)$v)), ENT_QUOTES, 'UTF-8'); };
