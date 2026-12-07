@@ -77,8 +77,16 @@
 		}
 	}
 
+	// Ортақ нөмір (company.order_num_mode = 1, 2026-12-08): барлық точканың бүгінгі (06:00-ден) ең үлкен нөмірі.
+	// Касса жаңа нөмірді осыдан кем бермейді (жергілікті offline_num кестесі, product::next_number_order)
+	$num = [];
+	if (has_col('company', 'order_num_mode') && (int)@row("SELECT order_num_mode m FROM company WHERE id = '$company'")['m'] == 1) {
+		$ns = date('Y-m-d 06:00:00', strtotime('-6 hours')); $ne = date('Y-m-d 06:00:00', strtotime($ns.' +1 day'));
+		$num = ['num' => ['s' => $ns, 'max' => (int)@row("SELECT max(number) n FROM retail_orders WHERE company_id = '$company' AND ins_dt >= '$ns' AND ins_dt < '$ne'")['n']]];
+	}
+
 	// Өзгеріс болмаса, деректі қайта жібермейміз
 	$hash = md5(json_encode([$orders, $shifts]));
-	$hist = isset($b['before_id']) ? ['history' => $history, 'hist_next' => $hist_next] : [];
+	$hist = (isset($b['before_id']) ? ['history' => $history, 'hist_next' => $hist_next] : []) + $num;
 	if (@$b['hash'] === $hash) out(['ok' => true, 'same' => true, 'hash' => $hash] + $hist);
 	out(['ok' => true, 'hash' => $hash, 'time' => date('Y-m-d H:i:s'), 'from' => $from, 'orders' => $orders, 'shifts' => $shifts] + $hist);

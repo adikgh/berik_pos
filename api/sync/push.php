@@ -61,6 +61,16 @@
 				unset($l['uuid']); $l['offline_uuid'] = $lu; $l['order_id'] = $sid;
 				save_row('retail_orders_log', $l);
 			}
+			// Ортақ нөмір (order_num_mode = 1): офлайн касса берген нөмір сол күні басқа точкада бар болса — жаңа нөмір, касса өз базасын түзетеді
+			if (!$ex && (int)@$ord['number'] && has_col('company', 'order_num_mode') && (int)@row("SELECT order_num_mode m FROM company WHERE id = '$company'")['m'] == 1) {
+				$odt = (string)(@$ord['ins_dt'] ?: date('Y-m-d H:i:s'));
+				$ns = date('Y-m-d 06:00:00', strtotime($odt.' -6 hours')); $ne = date('Y-m-d 06:00:00', strtotime($ns.' +1 day'));
+				if (row("SELECT id FROM retail_orders WHERE company_id = '$company' AND number = '".(int)$ord['number']."' AND id <> '$sid' AND ins_dt >= '$ns' AND ins_dt < '$ne' LIMIT 1")) {
+					$nn = (int)@row("SELECT max(number) n FROM retail_orders WHERE company_id = '$company' AND ins_dt >= '$ns' AND ins_dt < '$ne'")['n'] + 1;
+					db::query("UPDATE retail_orders SET number = '$nn' WHERE id = '$sid'");
+					$res['nums'][$u] = $nn;
+				}
+			}
 			db::query("COMMIT");
 			$res['orders'][$u] = $sid;
 
