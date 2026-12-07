@@ -737,6 +737,13 @@
 
 					</div>
 				</div>
+					<? // Ресторан сервис % (2026-12-08): тек «Залда» (4) тапсырысына, company.service_pct. JS тағам сомасына қосып, жалпыға қосады
+						$svc_pct = (int)@$cmp['service_pct']; ?>
+					<? if ($svc_pct > 0): ?>
+						<div class="tf_svc dsp_n" data-pct="<?=$svc_pct?>" data-base="<?=$total?>" data-val="0" style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;font-size:15px">
+							<span><?=t::w('Service', 'Сервис')?> <?=$svc_pct?>%</span><b class="tf_svc_v">0 тг</b>
+						</div>
+					<? endif ?>
 					<div class="pay_foot">
 					<div class="cashbox_pay_btotol">
 						<div class="form_span"><?=t::w('Grand total:', 'Жалпы ақшасы:')?></div>

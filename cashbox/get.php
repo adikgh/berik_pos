@@ -299,6 +299,10 @@
          $upd = db::query("UPDATE `retail_orders` SET `pay_red` = '$red', `upd_dt` = '$datetime' WHERE `id`='$id'");
       }
 
+      // Ресторан сервис % (2026-12-08): тек Залда (4), касса есептейді (тағам сомасының company.service_pct пайызы), жалпы сомаға кіреді
+      $svc = (int)$order_type == 4 ? max(0, (int)@$_POST['svc']) : 0;
+      if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_service'"))) db::query("UPDATE `retail_orders` SET `pay_service` = '$svc' WHERE `id`='$id'");
+
       // Үстел (тек Залда түрі): компанияның белсенді үстелі болса жазылады, атауы тапсырыста сақталады
       require_once __DIR__.'/../config/tables.php';
       $tb_name = '';
@@ -475,6 +479,7 @@
          if ($items_sum) $txt .= "<b>Тауар сомасы:</b> ".$tg_sum($items_sum)."\n";
          if ((int)$delivery) $txt .= "<b>Жеткізу:</b> ".$tg_sum($delivery)."\n";
          if ($red) $txt .= "<b>RED:</b> ".$tg_sum($red)."\n";
+         if (!empty($svc)) $txt .= "<b>Сервис:</b> ".$tg_sum($svc)."\n";
          if ($pr_disc) $txt .= "<b>Акция (".$tg($pr_name)."):</b> −".$tg_sum($pr_disc)."\n";
          if (loyalty::$gift_discount) $txt .= "<b>Сыйлық жеңілдігі:</b> −".$tg_sum(loyalty::$gift_discount)."\n";
          if ($lc_cb) $txt .= "<b>Кэшбэкпен:</b> −".$tg_sum($lc_cb)."\n";

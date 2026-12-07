@@ -359,6 +359,20 @@ $(document).ready(function() {
       if (t != 1 && Number($('.btype_delivery').attr('data-val')) > 0) $('.sel_dlv .form_im_slo_i[data-type="0"]').click()
    }
    $('.sel_type .form_im_slo_i').click(sel_type_fields)
+   // Ресторан сервис % (2026-12-08): «Залда» түрінде тағам сомасына пайыз қосылады (.tf_svc, company.service_pct)
+   function svc_upd() {
+      var b = $('.tf_svc'); if (!b.length) return
+      var on = $('.sel_type').attr('data-val') == 4
+      var base = Number(b.attr('data-base')) || 0, v = on ? Math.round(base * (Number(b.attr('data-pct')) || 0) / 100) : 0
+      b.toggleClass('dsp_n', !on).find('.tf_svc_v').text(v + ' тг')
+      if (Number(b.attr('data-val')) === v) return
+      b.attr('data-val', v)
+      $('.cashbox_pay_btotol_c').attr('data-on-val', base + v)
+      $('.btype_delivery').trigger('input') // жалпы сома қайта есептеледі (жеткізу + тағам + сервис − акция)
+   }
+   window.svc_upd = svc_upd
+   $('.sel_type .form_im_slo_i').click(function(){ setTimeout(svc_upd, 0) })
+   setTimeout(svc_upd, 0)
    setTimeout(sel_type_fields, 0)
 
    // Сервис түрі: Яндекс / Глово / Волт / Басқа (Басқа — өріс ашылады)
@@ -929,6 +943,7 @@ $(document).ready(function() {
                prepay_method: pv.prepay_method || '',
                cash: pv.cash,
                delivery: $('.btype_delivery').attr('data-val'),
+               svc: Number($('.tf_svc').attr('data-val')) || 0, // ресторан сервис %
                order_type: $('.sel_type').attr('data-val'),
                order_branch: $('.sel_branch').attr('data-val'),
                service: $('.sel_srv').attr('data-val') || '',
@@ -1198,6 +1213,7 @@ $(document).ready(function() {
          $('.btype_cash').attr('data-val', T + dl - pa - pre).html((T + dl - pa - pre) + ' тг')
          if (window.promo_set) promo_set(pa)
          if (red_on) red.click()
+         if ($('.tf_svc').length) { $('.tf_svc').attr({'data-base': T, 'data-val': -1}); window.svc_upd && svc_upd() } // себет өзгерді — сервис % қайта
          if (typeof qr_full_label == 'function') qr_full_label()
          if (typeof pay_mix_rest == 'function') pay_mix_rest()
          if (typeof pay_change == 'function') pay_change()

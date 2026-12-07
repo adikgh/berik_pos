@@ -150,6 +150,13 @@
             <td align="right"><?=$cashbox_d['pay_delivery']?></td>
         </tr>
         <? endif ?>
+        <? if ((int)@$cashbox_d['pay_service'] > 0): // ресторан сервис % ?>
+        <tr class="tr" valign="top">
+            <td align="left"><?=t::w('Service', 'Сервис')?></td>
+            <td align="center"></td>
+            <td align="right"><?=(int)$cashbox_d['pay_service']?></td>
+        </tr>
+        <? endif ?>
         <? $pr_p = $promo_of(@$cashbox_d); if ($pr_p): // Акция жеңілдігі ?>
         <tr class="tr" valign="top">
             <td align="left" colspan="2">Акция: <?=htmlspecialchars($pr_p['label'])?></td>
