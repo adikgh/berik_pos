@@ -138,8 +138,15 @@
 
 		// user management
 		public static function user_staffw($id) {
-			$sql = db::query("select * from company_staff where user_id = '$id' limit 1");
-			if (mysqli_num_rows($sql)) return mysqli_fetch_array($sql); else return 0;
+			// 2026-12-08: архивтегі жол (мыс. біріктірілген компанияның ескі жолы) белсендісінен кейін
+			// компания басқасына біріктірілсе (company.merged_into) — негізгі компания
+			$sql = db::query("select * from company_staff where user_id = '".(int)$id."' order by archive = 1, id limit 1");
+			if (!$sql || !mysqli_num_rows($sql)) return 0;
+			$r = mysqli_fetch_array($sql);
+			static $mcol = null;
+			if ($mcol === null) $mcol = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `company` LIKE 'merged_into'"));
+			if ($mcol && !empty($r['company_id']) && ($m = (int)@mysqli_fetch_row(db::query("select merged_into from company where id = '".(int)$r['company_id']."'"))[0])) $r['company_id'] = $m;
+			return $r;
 		}
 
 
