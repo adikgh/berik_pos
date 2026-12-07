@@ -332,6 +332,16 @@ $(document).ready(function() {
       $('.tf_table').attr('data-val', b.data('id') || 0)
    })
    $('.sel_branch .form_im_slo_i').on('click', function(){ setTimeout(tb_filter, 0) })
+   // Зал схемасынан (/hall/, 2026-12-08): ?table=ID — «Залда», сол үстел, «Төленбеген» (iiko сияқты төлем соңында); сақтаған соң залға оралады
+   var hall_q = location.search.match(/[?&]table=(\d+)/)
+   if (hall_q || /[?&]hall=1/.test(location.search)) sessionStorage.setItem('from_hall', '1')
+   if (hall_q) setTimeout(function(){
+      $('.sel_type .form_im_slo_i[data-type="4"]').click()
+      setTimeout(function(){
+         $('.tf_table .tb_btn[data-id="' + hall_q[1] + '"]').not('.tb_busy').click()
+         var up = $('.sel_pay .form_im_slo_i[data-type="unpaid"]'); if (up.length && !up.parent().hasClass('dsp_n')) up.click()
+      }, 50)
+   }, 60)
 
    // Заказ түріне қарай өрістер: 1 Жеткізу — бәрі, 2 Собой — адрес/жеткізу жоқ, 4 Кафе — нөмір/адрес/жеткізу жоқ, 3 Сервис — жеткізу жоқ
    function sel_type_fields() {
@@ -962,7 +972,8 @@ $(document).ready(function() {
                         window.open("/orders/order_print.php?orderID=" + btn.attr('data-id') + "&kind=" + k, k == 'kitchen' ? "mywin_kc" : "mywin", "width=570,height=570,left=250,top=50");
                      })
                   }
-                  if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
+                  if (sessionStorage.getItem('from_hall')) { sessionStorage.removeItem('from_hall'); location.href = '/hall/' } // залдан келсе — залға
+                  else if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
                   else location.reload();
                } else if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
                else if (data == 'kaspi_only') mess(w('Catering prepayment: Kaspi only', 'Кейтеринг предоплатасы тек Kaspi арқылы'))
