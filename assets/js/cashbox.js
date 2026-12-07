@@ -38,8 +38,36 @@ $(document).ready(function() {
 	// Бір тағам үшін бір сұраныс: жауап келгенше сол карточка қайта басылмайды (интернет баяу болса екі-үш рет қосылып кетпесін).
 	// Басқа тағамды бірден басуға болады.
 	var add_busy = {}
-	$('html').on('click', '.cashbox_add', function () {
+
+	// Опт: кг тағамның салмағын сұрау (1 кг бағасы × салмақ = сома). ok(kg) — сан, бас тартса шақырылмайды.
+	function kg_ask(nm, per_kg, cur, ok) {
+		$('.kg_pop').remove()
+		var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+		var p = $('<div class="kg_pop" role="dialog" aria-modal="true"><div class="kg_box"><div class="kg_t"></div><div class="kg_s"></div>'
+			+ '<label class="kg_l"><input type="text" inputmode="decimal" class="kg_in" autocomplete="off"><span>' + w('kg', 'кг') + '</span></label>'
+			+ '<div class="kg_sum"></div><div class="kg_btns"><button type="button" class="btn btn_cl kg_no">' + w('Cancel', 'Болдырмау') + '</button>'
+			+ '<button type="button" class="btn kg_ok">' + w('Add', 'Қосу') + '</button></div></div></div>')
+		p.find('.kg_t').text(nm || ''); p.find('.kg_s').text(fmt(per_kg) + ' / ' + w('kg', 'кг'))
+		var inp = p.find('.kg_in').val(cur ? String(cur).replace('.', ',') : '')
+		var val = function () { var v = parseFloat(String(inp.val()).replace(',', '.')); return isFinite(v) && v > 0 ? Math.round(v * 1000) / 1000 : 0 }
+		var upd = function () { var v = val(); p.find('.kg_sum').text(v ? fmt(v * per_kg) : ''); p.find('.kg_ok').toggleClass('btn_dis', !v) }
+		var done = function () { var v = val(); if (!v) return; p.remove(); ok(v) }
+		inp.on('input', function () { this.value = this.value.replace(/[^\d.,]/g, ''); upd() }).on('keydown', function (e) { if (e.key == 'Enter') done(); if (e.key == 'Escape') p.remove() })
+		p.on('click', function (e) { if (e.target === this) p.remove() })
+		p.find('.kg_no').on('click', function () { p.remove() }); p.find('.kg_ok').on('click', done)
+		$('body').append(p); upd(); setTimeout(function () { inp.trigger('focus') }, 30)
+	}
+	window.kg_ask = kg_ask
+	$('html').on('click', '.cashbox_kg', function () {
+		var b = $(this)
+		kg_ask(b.data('nm'), +b.data('kg'), b.data('w'), function (kg) {
+			$.post('/cashbox/get.php?cashbox_kg', { id: b.data('id'), kg: kg }, function (d) { if (d == 'yes') cart_refresh(); else mess(w('Error, try again', 'Қате, қайта көріңіз')) })
+		})
+	})
+
+	$('html').on('click', '.cashbox_add', function (e, kg) {
       btn = $(this)
+      if (btn.data('kg') && !kg) { var kb = btn; kg_ask(btn.data('nm'), +btn.data('kg'), '', function (v) { kb.trigger('click', [v]) }); return }
       var ak = String(btn.data('id'))
       if (add_busy[ak]) return
       add_busy[ak] = 1; btn.addClass('cb_busy')
@@ -51,10 +79,12 @@ $(document).ready(function() {
          data: ({
             id: btn.data('id'),
             oid: btn.data('oid'),
+            kg: kg || '',
          }),
          complete: function(){ cart_after(free) },
          success: function(data){ 
             if (data == 'yes') cart_refresh();
+            else if (data == 'kg') mess(w('Enter the weight', 'Салмағын жазыңыз'));
             else if (data == 'stop') mess(w('Dish on stop', 'Бұл тағам стопта, сатылмайды'));
             // else if (data == 0) mess(w('Out of stock', 'Тауар қалмады'));
             else console.log(data);

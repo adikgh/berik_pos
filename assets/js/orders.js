@@ -571,6 +571,18 @@ $(document).ready(function() {
       var w = $(this).closest('.or_paid'), m = $(this).attr('data-m')
       if (m == 'cash') { w.addClass('or_paid_cson'); w.find('.or_cs_in').val(''); w.find('.or_cs_b').removeClass('on'); or_cs_calc(w); return }
       if (m == 'mixed') { w.addClass('or_paid_mxon'); or_mx_calc(w); setTimeout(function(){ w.find('.or_paid_mx .or_mx_in').first().focus() }, 50); return }
+      if (m == 'debt') { // Опт: қарызға беру — тапсырыс аяқталады, ақша кейін (/debts/)
+         var oid = w.attr('data-id'), card = w.closest('.or_card')
+         if (card.hasClass('or_busy') || !confirm('Қарызға береміз бе? Тапсырыс аяқталады, төлемі «Қарыздар» бетінде.')) return
+         card.addClass('or_busy')
+         $.post('/orders/get.php?to_debt', { order_id: oid }, function (d) {
+            card.removeClass('or_busy')
+            if (d == 'yes') { mess('Қарызға берілді'); if (window.oh_cache) delete window.oh_cache[oid]; window.or_card_refresh(oid) }
+            else if (d == 'no_client') mess('Алдымен клиентті (телефонын) жазыңыз')
+            else mess('Қате, қайта көріңіз')
+         }).fail(function () { card.removeClass('or_busy'); mess('Байланыс қатесі') })
+         return
+      }
       or_paid_send(w, { method: m })
    })
    $('html').on('input', '.or_mx_in', function () {

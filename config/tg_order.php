@@ -32,7 +32,7 @@ if (!function_exists('tg_order_send')) {
 		if ($q) while ($p = mysqli_fetch_assoc($q)) {
 			$line = (int)$p['price'] * (int)$p['quantity'];
 			$items_sum += $line;
-			$items .= "• ".$tg($p['name_kz'] ?: $p['name_ru']).": ".(int)$p['quantity']." × ".$sum($p['price'])." = ".$sum($line)."\n";
+			$items .= "• ".$tg($p['name_kz'] ?: $p['name_ru']).": ".((float)@$p['weight'] > 0 ? rtrim(rtrim(number_format((float)$p['weight'], 3, ',', ''), '0'), ',')." кг" : (int)$p['quantity']." × ".$sum($p['price']))." = ".$sum($line)."\n";
 		}
 
 		$type = (int)$g('order_type');

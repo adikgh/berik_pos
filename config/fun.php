@@ -58,6 +58,12 @@
 			return $q;
 		}
 
+		// Опт: кг тағам жолының салмағы мәтінмен («1,5 кг»), салмақ жоқ болса бос
+		public static function kg($w) {
+			$w = (float)$w;
+			return $w > 0 ? rtrim(rtrim(number_format($w, 3, ',', ''), '0'), ',').' '.t::w('kg', 'кг') : '';
+		}
+
 		// retail_orders_products
 		public static function retailop($id) {
 			$sql = db::query("select * from retail_orders_products where id = '$id'");

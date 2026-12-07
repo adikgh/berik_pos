@@ -217,6 +217,24 @@
       exit();
 	}
 
+   // Опт (бизнес түрі «debt»): клиентке қарызға беру — төленбеген күйі Аяқталды (4) болады, қарыз «Қарыздар» бетінде (/debts/).
+   // Жеткізуді (1) курьер аяқтайды — төленбеген болса сол да қарыз болып шығады. Кейін «Төледі» (mark_paid) төлем түрін жазады.
+   if (isset($_GET['to_debt'])) {
+      $order_id = (int)@$_POST['order_id'];
+      $old = order_row($order_id);
+      if (!$old || (int)$old['company_id'] != (int)$company || !(bt::$type && bt_has('debt'))) { echo 'none'; exit(); }
+      if (@$old['payment_method'] != 'unpaid') { echo 'already'; exit(); }
+      if (!(int)$old['client_id']) { echo 'no_client'; exit(); }
+      if ((int)$old['order_type'] == 1) { echo 'delivery'; exit(); }
+      if (in_array((int)$old['order_status'], [4, 5, 6, 10])) { echo 'locked'; exit(); }
+      $upd = db::query("UPDATE `retail_orders` SET `order_status` = 4, `upd_dt` = '$datetime' WHERE id = '$order_id'");
+      if (!$upd) { echo 'none'; exit(); }
+      order_log($order_id, 'status', @$old['order_status'], 4);
+      order_log($order_id, 'debt', '', (int)$old['total']);
+      echo 'yes';
+      exit();
+   }
+
    // Төленбеген тапсырыс: «Төледі» — төлем түрі жазылады.
    // Кафе (және сервис): тапсырыс аяқталады. Жеткізу (1) мен өзі алып кету (2): аяқталмайды, «Жаңа» болса «Дайындалуда» (8) болады, басқа статус өзгермейді
    if(isset($_GET['mark_paid'])) {

@@ -140,7 +140,7 @@
         <? foreach ($items as $sel_d): ?>
             <tr class="tr" valign="top">
                 <td align="left"><?=($on('item_num') ? $number.'. ' : '')?><?=$sel_d['pname']?></td>
-                <td class="san" align="center"><?=$sel_d['quantity']?></td>
+                <td class="san" align="center"><?=((float)@$sel_d['weight'] > 0 ? fun::kg($sel_d['weight']) : $sel_d['quantity'])?></td>
                 <td align="right"><?=($sel_d['quantity'] * $sel_d['price'])?></td>
             </tr>
             <? $number++ ?>
@@ -278,7 +278,7 @@
         <? $number = 1; foreach ($items as $sel_d): ?>
             <tr class="tr" valign="top">
                 <td align="left"><?=($on('item_num') ? $number.'. ' : '')?><?=$sel_d['pname']?></td>
-                <td class="san" align="center"><?=$sel_d['quantity']?></td>
+                <td class="san" align="center"><?=((float)@$sel_d['weight'] > 0 ? fun::kg($sel_d['weight']) : $sel_d['quantity'])?></td>
             </tr>
             <? $number++ ?>
         <? endforeach ?>

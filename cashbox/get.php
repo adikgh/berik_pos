@@ -46,6 +46,13 @@
       if ($g = bmenu::guard_add($oid, $pid)) exit($g); // бір тапсырыс = бір точка
       $pitem_d = product::product($pid);
       if ($pitem_d['price']) $price = $pitem_d['price']; else $price = 0;
+      // Опт: кг тағам — әр салмақ жеке жол (quantity 1, price = салмақ × 1 кг бағасы)
+      $kg = round((float)str_replace(',', '.', (string)@$_POST['kg']), 3);
+      if (@$pitem_d['unit'] === 'kg' && bt::$type && bt_has('weight_kg')) {
+         if ($kg <= 0 || $kg > 100000) exit('kg');
+         $ins = db::query("INSERT INTO `retail_orders_products`(`order_id`, `product_id`, `quantity`, `price`, `weight`) VALUES ('".(int)$oid."', '".(int)$pid."', 1, '".(int)round($kg * (int)$price)."', '$kg')");
+         exit($ins ? 'yes' : 'none');
+      }
 
       // Бір тапсырысқа қатар келген сұраныстар кезекпен (екі сұраныс бір уақытта келсе, тағам екі жол болып қосылмасын)
       $oid = (int)$oid; $pid = (int)$pid;
@@ -143,6 +150,19 @@
       } else echo 0;
 
       exit();
+	}
+
+   // Опт: кг жолдың салмағын өзгерту (сомасы қайта есептеледі)
+	if(isset($_GET['cashbox_kg'])) {
+		$id = (int)@$_POST['id'];
+      if ($g = cart_guard_row($id)) exit($g);
+      $kg = round((float)str_replace(',', '.', (string)@$_POST['kg']), 3);
+      if ($kg <= 0 || $kg > 100000) exit('kg');
+      $r = fun::retailop($id);
+      $p = $r ? product::product($r['product_id']) : null;
+      if (!$p || @$p['unit'] !== 'kg' || !(float)@$r['weight']) exit('none');
+      $upd = db::query("UPDATE `retail_orders_products` SET `weight` = '$kg', `quantity` = 1, `price` = '".(int)round($kg * (int)$p['price'])."' WHERE id = '$id'");
+      exit($upd ? 'yes' : 'none');
 	}
 
    // cashbox_plus

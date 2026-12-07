@@ -138,9 +138,9 @@
 						<? // $product = db::query("select * from product where catalog_id = '$catalog_id' order by number asc"); ?>
 						<? $product = db::query("select * from product where catalog_id = '$catalog_id' and arh = 0".bmenu::sql()." order by name_kz asc"); ?>
 						<? while ($product_d = mysqli_fetch_assoc($product)): ?>
-							<? $stp_k = $stp[(int)$product_d['id']] ?? 0; ?><div class="hup_rcbi <?=($stp_k ? 'cashbox_stop hup_rcbi_stop' : 'cashbox_add')?>" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($stp_k ? ' data-stop="'.$stp_k.'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
+							<? $stp_k = $stp[(int)$product_d['id']] ?? 0; $kgp = @$product_d['unit'] === 'kg' && bt::$type && bt_has('weight_kg'); ?><div class="hup_rcbi <?=($stp_k ? 'cashbox_stop hup_rcbi_stop' : 'cashbox_add')?>" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($stp_k ? ' data-stop="'.$stp_k.'"' : '')?><?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
 								<div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
-								<div class=""><?=$product_d['price']?> тг<?=($stp_k ? ' <span class="cb_stop">'.t::w('Stop', 'Стоп').'</span>' : '')?></div>
+								<div class=""><?=$product_d['price']?> тг<?=($kgp ? '/'.t::w('kg', 'кг') : '')?><?=($stp_k ? ' <span class="cb_stop">'.t::w('Stop', 'Стоп').'</span>' : '')?></div>
 							</div>
 						<? endwhile ?>
 					</div>
@@ -227,6 +227,7 @@
 										<? $number++; $sum = $sel_d['quantity'] * $sel_d['price']; $total = $total + $sum; ?>
 										<? $product_d = product::product($sel_d['product_id']); ?>
 	
+										<? $kg_w = (float)@$sel_d['weight']; // Опт: кг тағам (quantity = 1, price = жол сомасы) ?>
 										<div class="uc_ui uc_ui2" data-id="<?=$sel_d['id']?>" data-item-id="<?=$product_d['id']?>" data-pr="<?=$sel_d['price']?>" data-qn="<?=$sel_d['quantity']?>" data-sum="<?=$sum?>">
 											<div class="uc_uiln">
 												<!-- <div class="uc_ui_img lazy_img" data-src="/assets/uploads/products/<?=$pitem_d['img']?>">
@@ -245,12 +246,16 @@
 														<!-- <div class="uc_uin_other" data-max="<?=$quantity?>">
 															<input type="tel" class="uc_uin_calc_q fr_number3 cashbox_qn" value="<?=$sel_d['quantity']?>" data-lenght="1" />
 														</div> -->
-														<div class="uc_uin_other fr_price cashbox_pr"><?=$sel_d['price']?></div>
-														<div class="uc_uin_other cashbox_qn">х <?=$sel_d['quantity']?> шт</div>
+														<div class="uc_uin_other fr_price cashbox_pr"><?=($kg_w > 0 ? (int)$product_d['price'] : $sel_d['price'])?></div>
+														<? if ($kg_w > 0): ?><div class="uc_uin_other cashbox_qn cashbox_kg" data-id="<?=$sel_d['id']?>" data-kg="<?=(int)$product_d['price']?>" data-w="<?=rtrim(rtrim(number_format($kg_w, 3, '.', ''), '0'), '.')?>" data-nm="<?=htmlspecialchars(strip_tags((string)$product_d['name_kz']))?>"><i class="far fa-weight-hanging"></i> <?=rtrim(rtrim(number_format($kg_w, 3, ',', ''), '0'), ',')?> <?=t::w('kg', 'кг')?></div>
+														<? else: ?><div class="uc_uin_other cashbox_qn">х <?=$sel_d['quantity']?> шт</div><? endif ?>
 													</div>
 													<div class="uc_uin_other fr_price cashbox_sum"><?=$sum?></div>
 												</div>
 												<div class="uc_uilf2">
+													<? if ($kg_w > 0): ?>
+														<div class="uc_uin_cn cashbox_remove" data-id="<?=$sel_d['id']?>"><i class="far fa-trash-alt"></i></div>
+													<? else: ?>
 													<div class="uc_uin_cn cashbox_plus" data-id="<?=$sel_d['id']?>"><i class="far fa-plus"></i></div>
 													<? if ($sel_d['quantity'] == 1): ?>
 														<div class="uc_uin_cn cashbox_remove" data-id="<?=$sel_d['id']?>"><i class="far fa-trash-alt"></i></div>
@@ -258,6 +263,7 @@
 													<? else: ?>
 														<div class="uc_uin_cn cashbox_remove dsp_n" data-id="<?=$sel_d['id']?>"><i class="far fa-trash-alt"></i></div>
 														<div class="uc_uin_cn cashbox_minus " data-id="<?=$sel_d['id']?>"><i class="far fa-minus"></i></div>
+													<? endif ?>
 													<? endif ?>
 
 												</div>
