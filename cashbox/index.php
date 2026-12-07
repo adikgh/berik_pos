@@ -644,15 +644,20 @@
 							<i class="fal fa-tenge form_icon"></i>
 						</div>
 						<? $qrm_cur = (!empty($cashbox_d['paid']) && in_array((string)@$cashbox_d['prepay_method'], ['transfer','qr','cash','red','mix'])) ? $cashbox_d['prepay_method'] : 'qr'; ?>
+						<? // Кейтеринг (2026-12-08): предоплата тек Kaspi арқылы (QR не аударым) — қолма-қол, RED, аралас жасырылады
+						   $qr_kaspi = class_exists('bt', false) && bt::$type && bt_has('guests') && bt_has('prepay');
+						   if ($qr_kaspi && !in_array($qrm_cur, ['qr','transfer'], true)) $qrm_cur = 'qr'; ?>
 						<div class="form_im form_imss sel_qrm <?=($qr_cur > 0 ? '' : 'dsp_n')?>" data-val="<?=$qrm_cur?>">
 							<div class="form_span"><?=t::w('Prepaid with:', 'Предоплата немен төленді:')?></div>
-							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'transfer' ? 'form_im_slo_act' : '')?>" data-type="transfer"><i class="far fa-exchange-alt pay_ic"></i><?=t::w('Transfer', 'Аударым')?></div></div>
+							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'transfer' ? 'form_im_slo_act' : '')?>" data-type="transfer"><i class="far fa-exchange-alt pay_ic"></i><?=($qr_kaspi ? 'Kaspi '.t::w('transfer', 'аударым') : t::w('Transfer', 'Аударым'))?></div></div>
 							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'qr' ? 'form_im_slo_act' : '')?>" data-type="qr"><i class="far fa-qrcode pay_ic"></i>Kaspi QR</div></div>
+							<? if (!$qr_kaspi): ?>
 							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'cash' ? 'form_im_slo_act' : '')?>" data-type="cash"><i class="far fa-money-bill-wave pay_ic"></i><?=t::w('Cash', 'Қолма-қол')?></div></div>
 							<? if (@$red_pct > 0): // company.red = 0 болса RED шықпайды ?>
 							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'red' ? 'form_im_slo_act' : '')?>" data-type="red"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div></div>
 							<? endif ?>
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pay_mix2" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div></div>
+							<? endif ?>
 						</div>
 						<? // Аралас төлем (предоплата да, Кафе де бірдей): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
 						   // «← Қалғаны» батырмасы қалған соманы сол жолға жазады, RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы

@@ -210,6 +210,8 @@
 		$red = (int)@$_POST['red'];
 		$prepay_method = @trim($_POST['prepay_method']);
 		if (!in_array($prepay_method, ['transfer', 'qr', 'cash', 'red', 'mix'], true)) $prepay_method = '';
+		// Кейтеринг (2026-12-08): предоплата тек Kaspi арқылы (QR не аударым)
+		if ($prepay > 0 && class_exists('bt', false) && bt::$type && bt_has('guests') && bt_has('prepay') && !in_array($prepay_method, ['qr', 'transfer'], true)) exit('kaspi_only');
 		// 2026-12-01 (user): RED % енді тек жазылған предоплатаға қосылады (мыс. тағам 4 490 RED-пен, жеткізу басқа түрмен).
 		// Касса предоплатаны (сома + үстеме), pay_red-ті (үстеме) және total-ды өзі есептеп жібереді — сервер толық сомаға мәжбүрлемейді.
 		// Тек қате мәннен қорғаныс: предоплата жалпы сомадан аспайды.

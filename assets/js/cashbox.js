@@ -965,6 +965,7 @@ $(document).ready(function() {
                   if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
                   else location.reload();
                } else if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
+               else if (data == 'kaspi_only') mess(w('Catering prepayment: Kaspi only', 'Кейтеринг предоплатасы тек Kaspi арқылы'))
                else if (data == 0) mess(w('Fill all fields', 'Барлық өрісті толтырыңыз'))
                console.log(data);
             },
