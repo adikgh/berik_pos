@@ -18,6 +18,10 @@
 	$c = row("SELECT id, name FROM company WHERE LOWER(TRIM(LEADING '#' FROM code)) = '$code' LIMIT 1");
 	if (!$c) { file_put_contents($tmp, $tries + 1); fail('bad_code', 401); }
 	$company = (int)$c['id'];
+	// тариф: офлайн касса модулі жоқ не мерзімі өткен болса (жабу қосулы болса ғана, config/plan.php)
+	require_once __DIR__.'/../../config/plan.php';
+	plan::load($company);
+	if (plan::blocked('offline')) fail('plan', 402);
 
 	// Точка: компанияда біреу болса — өзі, бірнешеу болса — тізім қайтады, программа таңдатады
 	$branch_id = (int)@$b['branch_id'];
