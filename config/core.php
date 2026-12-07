@@ -86,7 +86,7 @@
 
    // бизнес түрі (config/biz_types.php): bt_has('guests') т.б. Түрі таңдалмаса бәрі қосулы (бұрынғыдай)
    require_once __DIR__.'/biz_types.php';
-   bt::load($company);
+   bt::load($company, (int)@$user_right['branch_id']); // 2026-12-07: точкасы бекітулі адам — точканың түрі
 
 
 

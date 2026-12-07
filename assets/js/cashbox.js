@@ -383,7 +383,23 @@ $(document).ready(function() {
 		$(this).toggleClass('form_im_slo_act')
       $('.sel_branch').attr('data-val', $(this).attr('data-type'))
       pay_types_sync()
+      ot_sync(true)
 	})
+   // Тапсырыс түрлері точкадан (2026-12-07): чиптегі data-ot = «1,2» (company_branch, NULL = компанияныкі). Жоқ болса — бәрі көрінеді
+   function ot_sync(pick) {
+      var b = $('.sel_branch .form_im_slo_act'), l = b.attr('data-ot')
+      if (!b.length || l === undefined || $('.sel_branch').hasClass('dsp_n')) return
+      var keys = l ? l.split(',') : []
+      if (!keys.length) return
+      $('.sel_type .form_im_slo_i').each(function(){ $(this).parent().toggleClass('dsp_n', keys.indexOf($(this).attr('data-type')) < 0) })
+      var act = $('.sel_type .form_im_slo_act')
+      if (!act.length || act.parent().hasClass('dsp_n')) {
+         var d = $('.sel_type .form_im_slo_i[data-type="' + b.attr('data-otd') + '"]')
+         if (!d.length || d.parent().hasClass('dsp_n')) d = $('.sel_type .form_im_slo').not('.dsp_n').first().find('.form_im_slo_i')
+         if (pick && d.length) d.click()
+      }
+   }
+   ot_sync(true)
    // Төлем түрлері точкадан: company_branch.pay_types = «transfer,qr,cash,mix,unpaid». Бос болса — барлығы
    function pay_types_sync() {
       var b = $('.sel_branch .form_im_slo_act'), list = $.trim(b.attr('data-pay') || '')

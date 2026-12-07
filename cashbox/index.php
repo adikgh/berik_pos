@@ -351,12 +351,25 @@
 						// company.show_branch = 0 болса точка таңдауы жасырылады, кассирдің өз точкасы қойылады (баған жоқ не бос болса — көрінеді)
 						$branch_hide = count($branch_list) < 2 || bmenu::$on || (isset($cmp['show_branch']) && $cmp['show_branch'] !== null && (int)$cmp['show_branch'] === 0);
 						if ($branch_hide && !$sel_branch && $branch_list) $sel_branch = $branch_list[0]['id'];
+						// 2026-12-07: әр точканың тапсырыс түрлері мен бизнес түрі (company_branch, NULL = компанияныкі). Точка бекітулі болса — сол точканікі;
+						// таңдауға болса — компанияныкі (барлық точканың бірігуі), точка чипі басылғанда JS (ot_sync) сол точканың түрлерін ғана қалдырады
+						$ot_br = class_exists('bt', false) && bt::ot_ok();
+						if (class_exists('bt', false)) {
+							if ($branch_hide && $sel_branch) { if ($ot_br) $cmp = bt::ot($company, $sel_branch, $cmp); bt::load($company, $sel_branch); }
+							else bt::load($company, 0);
+						}
+						$ot_of = function ($bd) use ($ot_br, $company, $cmp) {
+							if (!$ot_br) return '';
+							$x = bt::ot($company, $bd['id'], $cmp); $l = [];
+							foreach ([1 => 'delivery', 2 => 'yourself', 4 => 'coffee', 3 => 'service'] as $tid => $k) if ((int)@$x[$k]) $l[] = $tid;
+							return ' data-ot="'.implode(',', $l).'" data-otd="'.(int)@$x['type_def'].'"';
+						};
 					?>
 					<div class="form_im form_imss sel_branch <?=($branch_hide ? 'dsp_n' : '')?>" data-val="<?=$sel_branch?>">
 						<div class="form_span"><?=t::w('Branch:', 'Точка:')?></div>
 						<? foreach ($branch_list as $branch_d): ?>
 							<div class="form_im_slo " >
-								<div class="form_im_slo_i <?=($sel_branch == $branch_d['id']?'form_im_slo_act':'')?>"  data-type="<?=$branch_d['id']?>" data-pay="<?=htmlspecialchars((string)@$branch_d['pay_types'])?>" data-pay-def="<?=htmlspecialchars((string)@$branch_d['pay_default'])?>"><?=$branch_d['name']?></div>
+								<div class="form_im_slo_i <?=($sel_branch == $branch_d['id']?'form_im_slo_act':'')?>"  data-type="<?=$branch_d['id']?>" data-pay="<?=htmlspecialchars((string)@$branch_d['pay_types'])?>" data-pay-def="<?=htmlspecialchars((string)@$branch_d['pay_default'])?>"<?=$ot_of($branch_d)?>><?=$branch_d['name']?></div>
 							</div>
 						<? endforeach ?>
 					</div>
