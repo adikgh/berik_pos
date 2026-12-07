@@ -626,6 +626,12 @@
 							<div class="form_im_slo <?=((int)$cashbox_d['pay_delivery'] > 0 ? '' : 'dsp_n')?>">
 								<div class="form_im_slo_i sel_qr_food <?=(!$qr_custom && (int)$cashbox_d['pay_delivery'] > 0 && $qr_cur == $total ? 'form_im_slo_act' : '')?>" data-type="food"><?=number_format($total, 0, '', ' ')?> тг</div>
 							</div>
+							<? // Кейтеринг (іс-шара күні + қонақ саны): жалпы соманың 50% предоплатасы (2026-12-08) ?>
+							<? if (class_exists('bt', false) && bt::$type && bt_has('guests') && bt_has('prepay')): ?>
+								<div class="form_im_slo ">
+									<div class="form_im_slo_i sel_qr_half" data-type="half">50%&nbsp;·&nbsp;<span><?=number_format(round(($total + $cashbox_d['pay_delivery']) / 2), 0, '', ' ')?></span>&nbsp;тг</div>
+								</div>
+							<? endif ?>
 							<div class="form_im_slo ">
 								<div class="form_im_slo_i sel_qr_full" data-type="full"><?=number_format($total + $cashbox_d['pay_delivery'], 0, '', ' ')?> тг</div>
 							</div>

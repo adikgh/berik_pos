@@ -553,7 +553,7 @@ $(document).ready(function() {
          $('.btype_qr').attr('data-val', 0)
       } else {
          var all = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
-         var sum = tp == 'full' ? all : (tp == 'food' ? all - (Number($('.btype_delivery').attr('data-val')) || 0) : Number(tp) || 0) // food — тағам сомасы, жеткізусіз
+         var sum = tp == 'full' ? all : tp == 'half' ? Math.round(all / 2) : (tp == 'food' ? all - (Number($('.btype_delivery').attr('data-val')) || 0) : Number(tp) || 0) // food — тағам сомасы, жеткізусіз
          $('.qr_inp').addClass('dsp_n')
          $('.btype_qr').val(sum).attr('data-val', sum).trigger('input')
          $('.btype_qr').attr('data-val', sum)
@@ -727,6 +727,7 @@ $(document).ready(function() {
    function qr_full_label() {
       var t = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
       $('.sel_qr_full').html(String(Math.round(t)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг')
+      $('.sel_qr_half span').text(String(Math.round(t / 2)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) // кейтеринг 50%
       // «Тағам сомасы» (жеткізусіз): жеткізу бар болса ғана көрінеді
       var d = Number($('.btype_delivery').attr('data-val')) || 0
       $('.sel_qr_food').html(String(Math.round(t - d)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг').parent().toggleClass('dsp_n', d <= 0)
