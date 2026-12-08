@@ -752,7 +752,8 @@
 						$svc_pct = (int)@$cmp['service_pct']; ?>
 					<? if ($svc_pct > 0): ?>
 						<div class="tf_svc dsp_n" data-pct="<?=$svc_pct?>" data-base="<?=$total?>" data-val="0" style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;font-size:15px">
-							<span><?=t::w('Service', 'Сервис')?> <?=$svc_pct?>%</span><b class="tf_svc_v">0 тг</b>
+							<? $svc_on = !(!empty($cashbox_d['paid']) && (int)@$cashbox_d['order_type'] == 4 && isset($cashbox_d['pay_service']) && !(int)$cashbox_d['pay_service']); // өзгертуде: бұрын өшірілген болса өшік ?>
+							<label style="display:flex;align-items:center;gap:8px;cursor:pointer" title="<?=t::w('Service charge', 'Сервис ақысы')?>"><input type="checkbox" class="tf_svc_on"<?=($svc_on ? ' checked' : '')?> style="width:18px;height:18px;accent-color:#0c8f59;-webkit-appearance:checkbox;appearance:auto;opacity:1;position:static"><span><?=t::w('Service', 'Сервис')?> <?=$svc_pct?>%</span></label><b class="tf_svc_v">0 тг</b>
 						</div>
 					<? endif ?>
 					<div class="pay_foot">

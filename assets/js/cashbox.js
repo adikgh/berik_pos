@@ -402,9 +402,9 @@ $(document).ready(function() {
    // Ресторан сервис % (2026-12-08): «Залда» түрінде тағам сомасына пайыз қосылады (.tf_svc, company.service_pct)
    function svc_upd() {
       var b = $('.tf_svc'); if (!b.length) return
-      var on = $('.sel_type').attr('data-val') == 4
-      var base = Number(b.attr('data-base')) || 0, v = on ? Math.round(base * (Number(b.attr('data-pct')) || 0) / 100) : 0
-      b.toggleClass('dsp_n', !on).find('.tf_svc_v').text(v + ' тг')
+      var on = $('.sel_type').attr('data-val') == 4, use = on && b.find('.tf_svc_on').prop('checked') !== false // кассир өшіре алады (әдепкі қосулы)
+      var base = Number(b.attr('data-base')) || 0, v = use ? Math.round(base * (Number(b.attr('data-pct')) || 0) / 100) : 0
+      b.toggleClass('dsp_n', !on).toggleClass('tf_svc_off', !use).find('.tf_svc_v').text(v + ' тг')
       if (Number(b.attr('data-val')) === v) return
       b.attr('data-val', v)
       $('.cashbox_pay_btotol_c').attr('data-on-val', base + v)
@@ -413,6 +413,7 @@ $(document).ready(function() {
    window.svc_upd = svc_upd
    $('.sel_type .form_im_slo_i').click(function(){ setTimeout(svc_upd, 0) })
    setTimeout(svc_upd, 0)
+   $(document).on('change', '.tf_svc_on', svc_upd)
    setTimeout(sel_type_fields, 0)
 
    // Сервис түрі: Яндекс / Глово / Волт / Басқа (Басқа — өріс ашылады)
