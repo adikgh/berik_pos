@@ -63,7 +63,7 @@
 							<b><?=$money($s['pre_sum'])?></b>
 						</div>
 						<div class="sh_row">
-							<span><?=t::w('Cafe', 'Кафе')?></span>
+							<span><?=t::w('Dine-in', 'Залда')?></span>
 							<span><?=(int)$s['cafe_cnt']?> <?=t::w('pcs', 'дана')?></span>
 							<b><?=$money($s['cafe_sum'])?></b>
 						</div>

@@ -407,7 +407,7 @@
 						<? endif ?>
 						<? if ($cmp['coffee']): ?>
 							<div class="form_im_slo<?=($type_first == 4 ? ' sel_type_def' : '')?>">
-								<div class="form_im_slo_i <?=($type_def == 4 ? 'form_im_slo_act' : '')?>"  data-type="4"><i class="far fa-utensils tp_ico"></i><span><?=t::w('Cafe', 'Кафе')?></span></div>
+								<div class="form_im_slo_i <?=($type_def == 4 ? 'form_im_slo_act' : '')?>"  data-type="4"><i class="far fa-utensils tp_ico"></i><span><?=t::w('Dine-in', 'Залда')?></span></div>
 							</div>
 						<? endif ?>
 						<? if ($cmp['service']): ?>

@@ -21,7 +21,7 @@
 	$today = db::query("select o.* $base and o.ins_dt between '$start_cdate' and '$end_cdate' order by o.ins_dt desc limit 5");
 	$prev = db::query("select o.* $base and o.ins_dt < '$start_cdate' order by o.ins_dt desc limit 3");
 
-	$types = [1 => t::w('Delivery', 'Жеткізу'), 2 => t::w('Takeaway', 'Өзімен'), 3 => t::w('Service', 'Сервис'), 4 => t::w('Cafe', 'Кафе')];
+	$types = [1 => t::w('Delivery', 'Жеткізу'), 2 => t::w('Takeaway', 'Өзімен'), 3 => t::w('Service', 'Сервис'), 4 => t::w('Dine-in', 'Залда')];
 	$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' тг'; };
 	$items = function ($id) {
 		$r = []; $n = 0;
