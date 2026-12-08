@@ -1,6 +1,7 @@
 <?
 
    require 'db.php';
+   require_once __DIR__.'/schema.php'; // SHOW TABLES/COLUMNS кэші
    require 'fun.php';
    require 'product.php';
    require 't.php';

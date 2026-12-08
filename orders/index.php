@@ -44,7 +44,7 @@
 	$now_dt = date('Y-m-d H:i:s');
 	$dt_cond = "ins_dt BETWEEN '$start_cdate' and '$end_cdate'";
 	// Бүгінге қабылданған предзаказдар (сол күні орындалатын) негізгі тізімде қабылданған күні де шығады
-	if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_orders_log'"))) $dt_cond = "(ins_dt BETWEEN '$start_cdate' and '$end_cdate' or (preorder_dt is not null and preorder_dt != '' and id in (select l.order_id from retail_orders_log l join retail_orders o2 on o2.id = l.order_id where l.field = 'created' and l.ins_dt BETWEEN '$start_cdate' and '$end_cdate' and (date(l.ins_dt) = date(o2.ins_dt) or date(l.ins_dt - interval 6 hour) = date(o2.ins_dt - interval 6 hour)))))";
+	if (mysqli_num_rows(sch::q("SHOW TABLES LIKE 'retail_orders_log'"))) $dt_cond = "(ins_dt BETWEEN '$start_cdate' and '$end_cdate' or (preorder_dt is not null and preorder_dt != '' and id in (select l.order_id from retail_orders_log l join retail_orders o2 on o2.id = l.order_id where l.field = 'created' and l.ins_dt BETWEEN '$start_cdate' and '$end_cdate' and (date(l.ins_dt) = date(o2.ins_dt) or date(l.ins_dt - interval 6 hour) = date(o2.ins_dt - interval 6 hour)))))";
 	if (@$_GET['pre']) $dt_cond = "(ins_dt > '$now_dt' and preorder_dt is not null and preorder_dt != '')";
 	// Төленбеген: таңдалған күннің төленбеген тапсырыстары (?unpaid=1), отказдар есепке кірмейді
 	$unp_cond = "payment_method = 'unpaid' and (order_status is null or order_status not in (5, 6, 10))";

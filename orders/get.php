@@ -8,7 +8,7 @@
       header('Content-Type: application/json; charset=utf-8');
       $oid = (int)@$_POST['id']; $cmp_id = (int)$company;
       $o = $user_id && $oid ? mysqli_fetch_assoc(db::query("select id, phone from retail_orders where id = '$oid' and company_id = '$cmp_id' limit 1")) : null;
-      $menu_on = mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_menu'")) && (int)@mysqli_fetch_assoc(db::query("select is_on from company_menu where company_id = '$cmp_id'"))['is_on'] === 1;
+      $menu_on = mysqli_num_rows(sch::q("SHOW TABLES LIKE 'company_menu'")) && (int)@mysqli_fetch_assoc(db::query("select is_on from company_menu where company_id = '$cmp_id'"))['is_on'] === 1;
       $ph = preg_replace('/\D+/', '', (string)@$o['phone']);
       if (strlen($ph) == 11 && ($ph[0] == '8' || $ph[0] == '7')) $ph = substr($ph, 1);
       if (!$o || !$menu_on || strlen($ph) != 10 || $ph[0] != '7') { echo json_encode(['ok' => 0]); exit(); }
@@ -16,9 +16,9 @@
       db::query("INSERT IGNORE INTO `user` (`name`, `phone`) VALUES ('', '$ph')");
       $u = mysqli_fetch_assoc(db::query("select id from `user` where phone = '$ph' limit 1"));
       if (!$u) { echo json_encode(['ok' => 0]); exit(); }
-      if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_client'"))) db::query("UPDATE `company_client` SET `user_id` = '".(int)$u['id']."' WHERE company_id = '$cmp_id' and phone = '$ph' and (user_id is null or user_id = 0)");
+      if (mysqli_num_rows(sch::q("SHOW TABLES LIKE 'company_client'"))) db::query("UPDATE `company_client` SET `user_id` = '".(int)$u['id']."' WHERE company_id = '$cmp_id' and phone = '$ph' and (user_id is null or user_id = 0)");
       // Кілт базада (user.cab_token): бір рет жасалады, кейін сол сілтеме қайталанады. Баған жоқ болса өзі қосылады.
-      if (!mysqli_num_rows(db::query("SHOW COLUMNS FROM `user` LIKE 'cab_token'"))) db::query("ALTER TABLE `user` ADD COLUMN `cab_token` VARCHAR(32) NULL DEFAULT NULL COMMENT 'Жеке кабинет сілтемесінің кілті'");
+      if (!mysqli_num_rows(sch::q("SHOW COLUMNS FROM `user` LIKE 'cab_token'"))) db::query("ALTER TABLE `user` ADD COLUMN `cab_token` VARCHAR(32) NULL DEFAULT NULL COMMENT 'Жеке кабинет сілтемесінің кілті'");
       $tok = (string)@mysqli_fetch_assoc(db::query("select cab_token from `user` where id = '".(int)$u['id']."'"))['cab_token'];
       if (strlen($tok) != 32) { $tok = bin2hex(random_bytes(16)); db::query("UPDATE `user` SET `cab_token` = '$tok' WHERE id = '".(int)$u['id']."'"); }
       echo json_encode(['ok' => 1, 'link' => $cab_url.'/in.php?u='.(int)$u['id'].'&t='.$tok, 'phone' => $ph]);
@@ -246,7 +246,7 @@
       if (@$old['payment_method'] != 'unpaid') { echo 'already'; exit(); }
       if (in_array((int)@$old['order_status'], [5, 6, 10])) { echo 'locked'; exit(); }
       $total = (int)$old['total'];
-      $has_tr = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"));
+      $has_tr = (bool)mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"));
       $red = 0;
       if ($m == 'red') { // RED: Сақтаудағыдай — жалпы сомаға company.red пайызы қосылады, ақша Kaspi арқылы (qr болып жазылады)
          $cm = fun::company($company); if (class_exists('bt')) $cm = bt::ot((int)$company, (int)@$old['branch_id'], $cm); $red_pct = isset($cm['red']) ? (int)$cm['red'] : 10;
@@ -264,7 +264,7 @@
       }
       $cols = ['pay_cash' => $mx['cash'], 'pay_qr' => $mx['qr']];
       if ($has_tr) $cols['pay_transfer'] = $mx['transfer'];
-      if ($red) { $cols['total'] = $total; if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) $cols['pay_red'] = $red; }
+      if ($red) { $cols['total'] = $total; if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) $cols['pay_red'] = $red; }
       $set = '';
       foreach ($cols as $c => $v) $set .= "`$c` = '$v', ";
       $st_old = (int)@$old['order_status'];
@@ -294,9 +294,9 @@
          $m = @trim($_POST['method']);
          if ($amt > 0 && !in_array($m, ['qr', 'transfer', 'cash', 'red', 'mix'], true)) { echo 'none'; exit(); }
          if ($amt > $total) { echo 'sum'; exit(); }
-         $has_tr = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"));
-         $has_pre = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_prepay'"));
-         $has_prm = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'prepay_method'"));
+         $has_tr = (bool)mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"));
+         $has_pre = (bool)mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_prepay'"));
+         $has_prm = (bool)mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'prepay_method'"));
          $red = 0;
          if ($amt > 0 && $m == 'red') { // RED: тек толық сомаға, company.red пайызы қосылады, ақша Kaspi арқылы (pay_qr)
             if ($amt != $total) { echo 'red_full'; exit(); }
@@ -331,7 +331,7 @@
             $cols['payment_method'] = count($kinds) > 1 ? 'mixed' : $kinds[0];
             $cols['paid'] = 1;
          }
-         if ($red) { $cols['total'] = $total; if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) $cols['pay_red'] = $red; }
+         if ($red) { $cols['total'] = $total; if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) $cols['pay_red'] = $red; }
       }
       $set = '';
       foreach ($cols as $c => $v) $set .= "`$c` = ".($v === null ? 'NULL' : "'".mysqli_real_escape_string(db::$connect, (string)$v)."'").", ";

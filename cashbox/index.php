@@ -307,8 +307,8 @@
 			</div>
 			<? // Көшелер / аудандар: company_delivery_zone кестесінен (кесте жоқ болса бос)
 				$dz_list = [];
-				if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_delivery_zone'"))) {
-					$dz_br = mysqli_num_rows(db::query("SHOW COLUMNS FROM company_delivery_zone LIKE 'branch_id'")) > 0; // точкаға байланған ба
+				if (mysqli_num_rows(sch::q("SHOW TABLES LIKE 'company_delivery_zone'"))) {
+					$dz_br = mysqli_num_rows(sch::q("SHOW COLUMNS FROM company_delivery_zone LIKE 'branch_id'")) > 0; // точкаға байланған ба
 					$dz = db::query("select id, name, price".($dz_br ? ", branch_id" : "")." from company_delivery_zone where company_id = '".(int)$company."' order by sort asc, name asc");
 					while ($dz_d = mysqli_fetch_assoc($dz)) $dz_list[] = $dz_d;
 				}

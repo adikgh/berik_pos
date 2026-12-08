@@ -222,7 +222,7 @@
 		$payment_method = @trim($_POST['payment_method']);
 		if (!in_array($payment_method, ['transfer', 'qr', 'cash', 'mixed', 'unpaid'], true)) $payment_method = '';
 		if ($payment_method == 'unpaid') { // баған ENUM болып, ішінде unpaid жоқ болса — жазбаймыз
-			$pm_col = mysqli_fetch_assoc(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'payment_method'"));
+			$pm_col = mysqli_fetch_assoc(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'payment_method'"));
 			if (!$pm_col || (stripos($pm_col['Type'], 'enum') === 0 && stripos($pm_col['Type'], "'unpaid'") === false)) $payment_method = '';
 		}
 		$transfer = (int)@$_POST['transfer'];
@@ -302,28 +302,28 @@
       // Төлем түрі (Кафе): payment_method (transfer / qr / cash / mixed), аударым сомасы pay_transfer бағанына (бағаны бар болса)
       if ($payment_method !== '') {
          $upd = db::query("UPDATE `retail_orders` SET `payment_method` = '$payment_method', `upd_dt` = '$datetime' WHERE `id`='$id'");
-         if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"))) {
+         if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"))) {
             $upd = db::query("UPDATE `retail_orders` SET `pay_transfer` = '$transfer', `upd_dt` = '$datetime' WHERE `id`='$id'");
          }
       }
 
       // Предоплата бөлек: pay_prepay (сома) және prepay_method (transfer / qr), бағандары бар болса
-      if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_prepay'"))) {
+      if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_prepay'"))) {
          $upd = db::query("UPDATE `retail_orders` SET `pay_prepay` = '$prepay', `upd_dt` = '$datetime' WHERE `id`='$id'");
       }
-      if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'prepay_method'"))) {
+      if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'prepay_method'"))) {
          $pm_val = $prepay_method !== '' ? "'$prepay_method'" : 'NULL';
          $upd = db::query("UPDATE `retail_orders` SET `prepay_method` = $pm_val, `upd_dt` = '$datetime' WHERE `id`='$id'");
       }
 
       // RED (қызмет ақысы) сомасы бөлек: pay_red бағаны бар болса
-      if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) {
+      if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) {
          $upd = db::query("UPDATE `retail_orders` SET `pay_red` = '$red', `upd_dt` = '$datetime' WHERE `id`='$id'");
       }
 
       // Ресторан сервис % (2026-12-08): тек Залда (4), касса есептейді (тағам сомасының company.service_pct пайызы), жалпы сомаға кіреді
       $svc = (int)$order_type == 4 ? max(0, (int)@$_POST['svc']) : 0;
-      if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_service'"))) db::query("UPDATE `retail_orders` SET `pay_service` = '$svc' WHERE `id`='$id'");
+      if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_service'"))) db::query("UPDATE `retail_orders` SET `pay_service` = '$svc' WHERE `id`='$id'");
 
       // Үстел (тек Залда түрі): компанияның белсенді үстелі болса жазылады, атауы тапсырыста сақталады
       require_once __DIR__.'/../config/tables.php';
@@ -340,7 +340,7 @@
       }
 
       // Сервис (Яндекс / Глово / Волт / басқа): retail_orders.service бағаны бар болса ғана жазылады
-      if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'service'"))) {
+      if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'service'"))) {
          $service_val = ($order_type == 3 && $service !== '') ? "'$service'" : 'NULL';
          $upd = db::query("UPDATE `retail_orders` SET `service` = $service_val, `upd_dt` = '$datetime' WHERE `id`='$id'");
       }
@@ -354,7 +354,7 @@
       elseif ($no_addr) $upd = db::query("UPDATE `retail_orders` SET `address` = NULL, `upd_dt` = '$datetime' WHERE `id`='$id'");
       if ($add) $upd = db::query("UPDATE `retail_orders` SET `additional` = '$add', `upd_dt` = '$datetime' WHERE `id`='$id'");
       $fa_e = function ($v) { return $v === '' ? 'NULL' : "'".mysqli_real_escape_string(db::$connect, $v)."'"; };
-      if ((isset($_POST['floor']) || $no_addr) && mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'floor_apt'"))) {
+      if ((isset($_POST['floor']) || $no_addr) && mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'floor_apt'"))) {
          db::query("UPDATE `retail_orders` SET `floor_apt` = ".$fa_e(trim($floor_apt))." WHERE `id`='".(int)$id."'");
       }
       if ($preorder) $upd = db::query("UPDATE `retail_orders` SET `preorder_dt` = '$preorder', `ins_dt` = '$preorder:00', `upd_dt` = '$datetime' WHERE `id`='$id'");
@@ -366,10 +366,10 @@
       // Клиент: company_client кестесіне бірден қосу/жаңарту (нөмір 10 санға келтіріледі)
       $cl_ph = preg_replace('/\D+/', '', (string)$phone);
       if (strlen($cl_ph) == 11 && ($cl_ph[0] == '8' || $cl_ph[0] == '7')) $cl_ph = substr($cl_ph, 1);
-      if (strlen($cl_ph) == 10 && $cl_ph[0] == '7' && mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_client'"))) {
+      if (strlen($cl_ph) == 10 && $cl_ph[0] == '7' && mysqli_num_rows(sch::q("SHOW TABLES LIKE 'company_client'"))) {
          $cl_cmp = (int)$company;
          $cl_addr = trim(preg_replace('/\s+/', ' ', (string)$address));
-         $cl_has_list = mysqli_num_rows(db::query("SHOW COLUMNS FROM `company_client` LIKE 'addresses'"));
+         $cl_has_list = mysqli_num_rows(sch::q("SHOW COLUMNS FROM `company_client` LIKE 'addresses'"));
          $cl = mysqli_fetch_assoc(db::query("select * from company_client where company_id = '$cl_cmp' and phone = '$cl_ph' limit 1"));
          $cl_e = function ($v) { return mysqli_real_escape_string(db::$connect, (string)$v); };
          if (!$cl) {
@@ -397,7 +397,7 @@
                }
             }
             db::query("UPDATE `company_client` SET ".implode(', ', $set)." WHERE `id` = '".(int)$cl['id']."'");
-            if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'client_id'"))) {
+            if (mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'client_id'"))) {
                db::query("UPDATE `retail_orders` SET `client_id` = '".(int)$cl['id']."' WHERE `id` = '".(int)$id."'");
             }
          }
@@ -652,7 +652,7 @@
 		$res = ['address' => '', 'name' => ''];
 		if (strlen($d) == 10) {
 			$cmp = (int)$company;
-			if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_client'"))) {
+			if (mysqli_num_rows(sch::q("SHOW TABLES LIKE 'company_client'"))) {
 				$cl = db::query("select * from company_client where company_id = '$cmp' and phone = '$d' and archive = 0 limit 1");
 				if ($cl && $c = mysqli_fetch_assoc($cl)) $res = ['address' => (string)$c['address'], 'name' => (string)$c['name'], 'floor' => preg_match('/(\S+) этаж/u', (string)@$c['floor_apt'], $m1) ? $m1[1] : '', 'apt' => preg_match('/(\S+) кв/u', (string)@$c['floor_apt'], $m2) ? $m2[1] : ''];
 			}

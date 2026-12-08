@@ -178,7 +178,7 @@
 			$n = mysqli_num_rows($sql) ? (int)(mysqli_fetch_assoc($sql))['number'] + 1 : 1;
 			// Windows офлайн касса (тек жергілікті базада offline_num бар), ортақ нөмір режимі: басқа точкалардың серверде берілген ең үлкен нөмірінен кем емес
 			static $off = null;
-			if ($off === null) $off = (bool)mysqli_num_rows(db::query("SHOW TABLES LIKE 'offline_num'")); // жолдары тек ортақ режимде (сервер айтса) болады
+			if ($off === null) $off = (bool)mysqli_num_rows(sch::q("SHOW TABLES LIKE 'offline_num'")); // жолдары тек ортақ режимде (сервер айтса) болады
 			if ($off) { $f = mysqli_fetch_assoc(db::query("select max_num from offline_num where day_s = '".mysqli_real_escape_string(db::$connect, $s)."'")); if ($f) $n = max($n, (int)$f['max_num'] + 1); }
 			return $n;
 		}

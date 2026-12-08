@@ -7,7 +7,7 @@
 	if (!$user_id) { echo json_encode(['ok' => false]); exit; }
 
 	// retail_orders.source жоқ база (миграция әлі жүрмеген) — ештеңе қайтармаймыз
-	if (!mysqli_num_rows(db::query("SHOW COLUMNS FROM retail_orders LIKE 'source'"))) { echo json_encode(['ok' => true, 'last' => 0, 'items' => []]); exit; }
+	if (!mysqli_num_rows(sch::q("SHOW COLUMNS FROM retail_orders LIKE 'source'"))) { echo json_encode(['ok' => true, 'last' => 0, 'items' => []]); exit; }
 
 	$cid = (int)$company;
 	$cmp = fun::company($company);

@@ -11,8 +11,8 @@
 		// Бағандар бар ма
 		public static function ready() {
 			if (self::$ok === null) {
-				self::$ok = @mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'cart_no'")) > 0
-					&& @mysqli_num_rows(db::query("SHOW COLUMNS FROM `company` LIKE 'multi_cart'")) > 0;
+				self::$ok = @mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'cart_no'")) > 0
+					&& @mysqli_num_rows(sch::q("SHOW COLUMNS FROM `company` LIKE 'multi_cart'")) > 0;
 			}
 			return self::$ok;
 		}

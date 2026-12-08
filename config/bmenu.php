@@ -8,7 +8,7 @@
 
 		public static function load($company, $user_right, $user_id) {
 			$company = (int)$company;
-			$q = db::query("SHOW COLUMNS FROM company LIKE 'branch_menu'");
+			$q = sch::q("SHOW COLUMNS FROM company LIKE 'branch_menu'");
 			if (!$q || !mysqli_num_rows($q)) return;
 			$c = mysqli_fetch_assoc(db::query("select branch_menu from company where id = '$company'"));
 			if (!$c || !(int)$c['branch_menu']) return;
@@ -35,7 +35,7 @@
 		// Бір тапсырыс = бір точка: тапсырыстағы тағамдардың точкалары (product.branch_id, NULL — барлық точка, есептелмейді)
 		public static function order_branches($oid) {
 			static $col = null;
-			if ($col === null) $col = @mysqli_num_rows(db::query("SHOW COLUMNS FROM product LIKE 'branch_id'")) > 0;
+			if ($col === null) $col = @mysqli_num_rows(sch::q("SHOW COLUMNS FROM product LIKE 'branch_id'")) > 0;
 			$list = [];
 			if (!$col) return $list;
 			$q = db::query("select distinct p.branch_id from retail_orders_products op join product p on p.id = op.product_id where op.order_id = '".(int)$oid."' and p.branch_id is not null");
@@ -44,7 +44,7 @@
 		}
 		// Тағамның точкасы (0 = барлық точка не баған жоқ)
 		public static function product_branch($pid) {
-			if (!@mysqli_num_rows(db::query("SHOW COLUMNS FROM product LIKE 'branch_id'"))) return 0;
+			if (!@mysqli_num_rows(sch::q("SHOW COLUMNS FROM product LIKE 'branch_id'"))) return 0;
 			return (int)@mysqli_fetch_assoc(db::query("select branch_id from product where id = '".(int)$pid."' limit 1"))['branch_id'];
 		}
 		// Себетке тағам қосуға бола ма: тағамның точкасы тапсырыстың точкасымен бірдей болуы керек.

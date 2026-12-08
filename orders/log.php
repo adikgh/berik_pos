@@ -3,7 +3,7 @@
    if (!function_exists('order_log')) {
       function order_log_on() {
          static $h = null;
-         if ($h === null) $h = (bool)mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_orders_log'"));
+         if ($h === null) $h = (bool)mysqli_num_rows(sch::q("SHOW TABLES LIKE 'retail_orders_log'"));
          return $h;
       }
       function order_log($oid, $field, $old, $new) {

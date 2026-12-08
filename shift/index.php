@@ -4,8 +4,8 @@
 	if (!$user_id) header('location: /');
 
 	// Смена: соңғы жабылған сменадан (не бүгінгі жұмыс күнінің басынан) қазірге дейін
-	$has_shift = mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_shifts'")) > 0
-		&& mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_shifts` LIKE 'company_id'")) > 0;
+	$has_shift = mysqli_num_rows(sch::q("SHOW TABLES LIKE 'retail_shifts'")) > 0
+		&& mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_shifts` LIKE 'company_id'")) > 0;
 	include __DIR__.'/calc.php';
 
 	$sh_start = $start_cdate;

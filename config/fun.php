@@ -23,7 +23,7 @@
 		public static function onum_mode($cid) {
 			static $c = [], $col = null;
 			$cid = (int)$cid;
-			if ($col === null) $col = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `company` LIKE 'order_num_mode'"));
+			if ($col === null) $col = (bool)mysqli_num_rows(sch::q("SHOW COLUMNS FROM `company` LIKE 'order_num_mode'"));
 			if (!$col) return -1;
 			if (!isset($c[$cid])) $c[$cid] = (int)@mysqli_fetch_row(db::query("select order_num_mode from company where id = '$cid'"))[0];
 			return $c[$cid];
@@ -150,7 +150,7 @@
 			if (!$sql || !mysqli_num_rows($sql)) return 0;
 			$r = mysqli_fetch_array($sql);
 			static $mcol = null;
-			if ($mcol === null) $mcol = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `company` LIKE 'merged_into'"));
+			if ($mcol === null) $mcol = (bool)mysqli_num_rows(sch::q("SHOW COLUMNS FROM `company` LIKE 'merged_into'"));
 			if ($mcol && !empty($r['company_id']) && ($m = (int)@mysqli_fetch_row(db::query("select merged_into from company where id = '".(int)$r['company_id']."'"))[0])) $r['company_id'] = $m;
 			return $r;
 		}

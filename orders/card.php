@@ -45,7 +45,7 @@
 											<div class="uc_uil2_date or_meta">
 												<? // Предзаказ: негізгі уақыт — қабылданған уақыт (тарихтағы «Жасалды»), жанында қызыл таймер + предзаказ уақыты
 													$or_acc = $buy_d['ins_dt']; $or_pre = (string)@$buy_d['preorder_dt']; $or_acc_ok = false;
-													if ($or_pre !== '') { if (!isset($or_lg_on)) $or_lg_on = (bool)mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_orders_log'"));
+													if ($or_pre !== '') { if (!isset($or_lg_on)) $or_lg_on = (bool)mysqli_num_rows(sch::q("SHOW TABLES LIKE 'retail_orders_log'"));
 														if ($or_lg_on) { $or_lg = mysqli_fetch_assoc(db::query("select ins_dt from retail_orders_log where order_id = '".(int)$buy_d['id']."' and field = 'created' order by id asc limit 1")); if ($or_lg) { $or_acc = $or_lg['ins_dt']; $or_acc_ok = true; } } }
 													$or_pre_ts = $or_pre !== '' ? strtotime($or_pre) : 0; ?>
 												<div class="or_dt<?=($or_pre !== '' && !$or_acc_ok ? ' or_dt_pre' : '')?>"<?=($or_pre !== '' ? ' title="'.t::w('Preorder', 'Предзаказ').'"' : '')?>><div class="or_tm_r"><b class="or_time"><?=date("H:i", strtotime($or_acc))?></b><? if ($or_acc_ok): ?><span class="or_pre_tm<?=((int)$buy_d['order_status'] != 1 ? ' or_pre_calm' : '')?>" title="<?=t::w('Preorder', 'Предзаказ')?>"><i class="far fa-stopwatch"></i><?=date("H:i", $or_pre_ts)?><? if (date('Y-m-d', $or_pre_ts) != date('Y-m-d', strtotime($or_acc))): ?><small><?=date("d.m", $or_pre_ts)?></small><? endif ?></span><? endif ?></div><span class="or_date"><?=date("d-m-Y", strtotime($or_acc))?></span></div>
@@ -218,7 +218,7 @@
 											<div class="oa_ad"><i class="far fa-map-marker-alt oa_ic"></i><div class="oa_txt"><b><?=$buy_d['address']?></b><? if ($fa !== ''): ?><small><?=htmlspecialchars(str_replace(', ', ' · ', $fa))?></small><? endif ?></div></div>
 											<? endif ?>
 											<? if ($show_ph): ?>
-											<? if (!isset($cab_on)) $cab_on = mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_menu'")) && (int)@mysqli_fetch_assoc(db::query("select is_on from company_menu where company_id = '".(int)$company."'"))['is_on'] === 1; // QR меню қосулы болса — клиенттің жеке кабинет сілтемесі ?>
+											<? if (!isset($cab_on)) $cab_on = mysqli_num_rows(sch::q("SHOW TABLES LIKE 'company_menu'")) && (int)@mysqli_fetch_assoc(db::query("select is_on from company_menu where company_id = '".(int)$company."'"))['is_on'] === 1; // QR меню қосулы болса — клиенттің жеке кабинет сілтемесі ?>
 											<div class="oa_ph"><i class="far fa-phone-alt oa_ic"></i><b class="fr_phone"><?=$buy_d['phone']?></b><? if ($cab_on): ?><span class="oa_cab" data-id="<?=$buy_d['id']?>" title="<?=t::w('Copy client cabinet link', 'Жеке кабинет сілтемесін көшіру')?>"><i class="far fa-link"></i><span><?=t::w('Cabinet', 'Кабинет')?></span></span><span class="oa_cab oa_cab_wa" data-id="<?=$buy_d['id']?>" title="<?=t::w('Send cabinet link via WhatsApp', 'Кабинет сілтемесін WhatsApp-қа жіберу')?>"><i class="fab fa-whatsapp"></i></span><? endif ?></div>
 											<? endif ?>
 										</div>

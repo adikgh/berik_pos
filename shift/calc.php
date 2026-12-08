@@ -4,7 +4,7 @@
 	//  Кафе (4) — барлық сома
 	//  Сервис (3) — бөлек есеп (ақшасы сервистен түседі)
 	function shift_calc($company, $branch, $user_id, $start, $end) {
-		$col = function($c) { return mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE '$c'")) > 0; };
+		$col = function($c) { return mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE '$c'")) > 0; };
 		$has = ['pay_prepay' => $col('pay_prepay'), 'prepay_method' => $col('prepay_method'), 'pay_transfer' => $col('pay_transfer'), 'service' => $col('service')];
 
 		// «Отказ» (money=none) есепке кірмейді; «Отказ при получение» / «Отказ вне» (money=kept) — тек бізде қалған ақша (kept_sum)

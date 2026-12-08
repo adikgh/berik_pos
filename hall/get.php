@@ -23,7 +23,7 @@
 		$tables = [];
 		foreach (tbl::all($cmp, $own_br) as $t) $tables[] = ['id' => (int)$t['id'], 'name' => (string)$t['name'], 'zone' => trim((string)$t['zone']), 'seats' => (int)$t['seats'], 'branch' => (int)$t['branch_id']];
 		$orders = [];
-		$svc = mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_service'")) ? 'pay_service' : '0'; // ресторан сервис %
+		$svc = mysqli_num_rows(sch::q("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_service'")) ? 'pay_service' : '0'; // ресторан сервис %
 		$q = db::query("select $svc svc, id, number, branch_id, total, table_id, order_status, payment_method, ins_dt, upd_dt, user_id from retail_orders
 			where company_id = '$cmp' and table_id is not null and order_type = 4 and paid = 1 and (order_status is null or order_status not in (4, 5, 6, 10))
 			and ins_dt >= now() - interval 18 hour".($own_br ? " and (branch_id is null or branch_id = '$own_br')" : '')." order by id");
