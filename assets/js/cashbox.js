@@ -403,8 +403,8 @@ $(document).ready(function() {
    function svc_upd() {
       var b = $('.tf_svc'); if (!b.length) return
       var on = $('.sel_type').attr('data-val') == 4, use = on && b.find('.tf_svc_on').prop('checked') !== false // кассир өшіре алады (әдепкі қосулы)
-      var base = Number(b.attr('data-base')) || 0, v = use ? Math.round(base * (Number(b.attr('data-pct')) || 0) / 100) : 0
-      b.toggleClass('dsp_n', !on).toggleClass('tf_svc_off', !use).find('.tf_svc_v').text(v + ' тг')
+      var base = Number(b.attr('data-base')) || 0, amt = Math.round(base * (Number(b.attr('data-pct')) || 0) / 100), v = use ? amt : 0 // өшік: сома сызылып көрінеді, қосылмайды
+      b.toggleClass('dsp_n', !on).toggleClass('tf_svc_off', !use).find('.tf_svc_v').text(amt + ' тг')
       if (Number(b.attr('data-val')) === v) return
       b.attr('data-val', v)
       $('.cashbox_pay_btotol_c').attr('data-on-val', base + v)

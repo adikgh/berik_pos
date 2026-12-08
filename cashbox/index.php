@@ -751,10 +751,13 @@
 					<? // Ресторан сервис % (2026-12-08): тек «Залда» (4) тапсырысына, company.service_pct. JS тағам сомасына қосып, жалпыға қосады
 						$svc_pct = (int)@$cmp['service_pct']; ?>
 					<? if ($svc_pct > 0): ?>
-						<div class="tf_svc dsp_n" data-pct="<?=$svc_pct?>" data-base="<?=$total?>" data-val="0" style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;font-size:15px">
-							<? $svc_on = !(!empty($cashbox_d['paid']) && (int)@$cashbox_d['order_type'] == 4 && isset($cashbox_d['pay_service']) && !(int)$cashbox_d['pay_service']); // өзгертуде: бұрын өшірілген болса өшік ?>
-							<label style="display:flex;align-items:center;gap:8px;cursor:pointer" title="<?=t::w('Service charge', 'Сервис ақысы')?>"><input type="checkbox" class="tf_svc_on"<?=($svc_on ? ' checked' : '')?> style="width:18px;height:18px;accent-color:#0c8f59;-webkit-appearance:checkbox;appearance:auto;opacity:1;position:static"><span><?=t::w('Service', 'Сервис')?> <?=$svc_pct?>%</span></label><b class="tf_svc_v">0 тг</b>
-						</div>
+						<? $svc_on = !(!empty($cashbox_d['paid']) && (int)@$cashbox_d['order_type'] == 4 && isset($cashbox_d['pay_service']) && !(int)$cashbox_d['pay_service']); // өзгертуде: бұрын өшірілген болса өшік ?>
+						<label class="tf_svc dsp_n<?=($svc_on ? '' : ' tf_svc_off')?>" data-pct="<?=$svc_pct?>" data-base="<?=$total?>" data-val="0" title="<?=t::w('Service charge', 'Сервис ақысы')?>">
+							<i class="far fa-concierge-bell tf_svc_ico"></i>
+							<span class="tf_svc_t"><b><?=t::w('Service', 'Сервис')?> <?=$svc_pct?>%</b><small><?=t::w('Dine-in orders only', 'Тек залдағы тапсырыс')?></small></span>
+							<b class="tf_svc_v">0 тг</b>
+							<input type="checkbox" class="tf_svc_on"<?=($svc_on ? ' checked' : '')?>><i class="tf_svc_sw"></i>
+						</label>
 					<? endif ?>
 					<div class="pay_foot">
 					<div class="cashbox_pay_btotol">
