@@ -1777,3 +1777,96 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 	.tst_x:hover, .tst_x:active{ background: #f1f3f0; color: #1c1f1d; }
 	.tst_bar{ top: 0; bottom: auto; border-radius: 12px 12px 0 0; }
 }
+
+/* ================= Касса: экранды толық алатын fluid layout (kfit, 2026-12-09) =================
+   Тек касса беті (body.kfit), планшеттен үлкен монитор мен Windows бағдарламасына дейін, кез келген zoom-да.
+   Бет өзі айналмайды: тауарлар мен себет өз ішінде айналады. Телефон нұсқасына (body.posm) тимейді. */
+@media (min-width: 769px){
+	body.kfit:not(.posm){
+		--kp: clamp(8px, 1vw, 16px);                 /* экран шеті мен блоктар арасы */
+		--kh: 66px;                                  /* жоғарғы қатар биіктігі */
+		--cart-w: clamp(340px, 36vw, 620px);         /* себет ені */
+		height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+	}
+	body.kfit:not(.posm) .app{ height: 100%; min-height: 0; }
+	body.kfit:not(.posm) .bl_c{ max-width: none; padding-left: var(--kp); padding-right: var(--kp); }
+	body.kfit:not(.posm) .app > .bl_c{ height: 100%; }
+
+	/* Жоғарғы қатар: мәзір себеттің дәл үстінде, сол еніне созылады */
+	body.kfit:not(.posm) .aheader{ top: var(--kp); height: var(--kh); }
+	body.kfit:not(.posm) .ahead{ min-width: var(--cart-w); }
+	body.kfit:not(.posm) .mp_top{ flex: 1 1 auto; min-width: 0; }
+	body.kfit:not(.posm) .mp_topc{ width: 100%; height: var(--kh); }
+	body.kfit:not(.posm) .mp_topi{ flex: 1 1 auto; height: calc(var(--kh) - 10px); white-space: nowrap; }
+	body.kfit:not(.posm) .ub1_lt{ height: var(--kh); }
+	body.kfit:not(.posm) .ub1_lti{ width: calc(var(--kh) - 10px); height: calc(var(--kh) - 10px); min-height: 0; }
+
+	/* Екі баған: тауарлар қалған орынды алады, себет оң жақта */
+	body.kfit:not(.posm) .hup_bl{
+		height: 100%; box-sizing: border-box;
+		padding: calc(var(--kp) * 2 + var(--kh)) 0 var(--kp);
+		gap: var(--kp); align-items: stretch; justify-content: flex-start;
+	}
+	body.kfit:not(.posm) .hup_r{ flex: 1 1 0; width: auto; min-width: 0; height: auto; display: flex; flex-direction: column; }
+	body.kfit:not(.posm) .hup_r > div{ flex-shrink: 0; }
+
+	/* Іздеу: мәзірге дейінгі бүкіл орын (--hd-w мәзірдің нақты ені, cashbox/index.php өлшейді) */
+	body.kfit:not(.posm) .hup_search{
+		position: absolute; z-index: 6920; top: var(--kp); left: 0;
+		width: calc(100% - var(--hd-w, var(--cart-w)) - var(--kp)); height: var(--kh);
+		margin: 0; display: flex; align-items: center;
+		box-shadow: 0 6px 20px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+	}
+	body.kfit:not(.posm) .hup_search .hup_search_inp{ height: calc(var(--kh) - 10px); min-height: 0; max-height: none; }
+
+	/* Санаттар қатып тұрады, тауарлар өз ішінде айналады */
+	body.kfit:not(.posm) .hup_r > div:nth-child(2){ position: relative; top: auto; box-shadow: none; clip-path: none; }
+	body.kfit:not(.posm) .hup_r > div:last-child{
+		flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+		scrollbar-width: thin; box-shadow: none;
+	}
+	body.kfit:not(.posm) .hup_r{ border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
+	/* Тауар бағандары ендікке қарай өзі көбейіп-азаяды */
+	body.kfit:not(.posm) .hup_rcb{ grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 11.5vw, 230px), 1fr)); }
+
+	/* Себет: экран биіктігіне толық, тек тізімі айналады */
+	body.kfit:not(.posm) .cash_bl1{ position: relative; top: auto; flex: 0 0 var(--cart-w); width: var(--cart-w); height: auto; align-self: stretch; }
+	/* Себет қатары: баға бағаны керегінше, қалған орын атауға (тар себетте атау 2 жолға дейін) */
+	body.kfit:not(.posm) .cash_bl1 .uc_uiln{ flex: 1 1 0; width: auto; min-width: 0; padding-right: 8px; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uil{ flex: 0 0 auto; width: auto; gap: 10px; padding-left: 0; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uilf1{ flex: 0 0 auto; width: auto; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uilf2{ flex: 0 0 auto; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uilf1c{ flex-wrap: nowrap; white-space: nowrap; }
+	body.kfit:not(.posm) .cash_bl1 .uc_ui_name{ height: auto; max-height: 44px; line-height: 22px; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+	body.kfit:not(.posm) .cash_bl1 .cashbox_sum{ white-space: nowrap; font-size: clamp(18px, 1.5vw, 22px) !important; }
+	/* «Қорытынды» жолағы: сома мен батырма ешқашан бірін-бірі жаппайды */
+	body.kfit:not(.posm) .cash_bl1 .cash_bl1_rb{ gap: 12px; }
+	body.kfit:not(.posm) .cash_bl1_rbl{ flex: 1 1 0; width: auto; min-width: 0; padding-right: 0; white-space: nowrap; }
+	body.kfit:not(.posm) .cash_bl1_rbr{ flex: 0 0 auto; }
+}
+/* Тар себет (планшет, zoom 125%+): «Қорытынды» жазуы соманың үстінде */
+@media (min-width: 769px) and (max-width: 1280px){
+	body.kfit:not(.posm) .cash_bl1_rbl{ flex-direction: column; align-items: flex-start; justify-content: center; }
+	body.kfit:not(.posm) .cash_bl1_rbl .cash_bl1_rblin{ margin: 0 0 2px; font-size: 12px; line-height: 1.2; font-weight: 500; color: var(--bp-muted); }
+	body.kfit:not(.posm) .cash_bl1 .cash_bl1_rblip{ font-size: 24px; }
+}
+/* Аласа экран (zoom 125–150%, кіші ноутбук): жоғарғы қатар ықшам */
+@media (min-width: 769px) and (max-height: 640px){
+	body.kfit:not(.posm){ --kh: 54px; --kp: 8px; }
+	body.kfit:not(.posm) .hup_rcti{ height: 46px; }
+	body.kfit:not(.posm) .hup_rcbi{ min-height: 70px; }
+	body.kfit:not(.posm) .cash_bl1_rb{ height: 62px; min-height: 62px; }
+	body.kfit:not(.posm) .cash_bl1_rbr .btn{ height: 48px; min-height: 48px; }
+}
+
+/* Өте тар себет (планшет, zoom 150%): атау толық жолда, астында баға x саны және сома, батырмалар оң жақта */
+@media (min-width: 769px) and (max-width: 1100px){
+	body.kfit:not(.posm) .cash_bl1 .uc_uc .uc_ui{ display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: center; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uc .uc_uiln{ grid-column: 1; grid-row: 1; height: auto; padding-right: 0; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uc .uc_uil{ display: contents; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uc .uc_uilf1{ grid-column: 1; grid-row: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uc .uc_uilf1c{ width: auto; justify-content: flex-start; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uc .cashbox_sum{ width: auto !important; margin-top: 0; padding-right: 0; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uc .uc_uilf2{ grid-column: 2; grid-row: 1 / span 2; }
+	body.kfit:not(.posm) .cash_bl1 .uc_uh .uc_uil{ display: none; }
+}

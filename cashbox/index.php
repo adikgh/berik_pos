@@ -106,8 +106,18 @@
 	$pr_cur = promo::on() ? (int)@$cashbox_d['promo_id'] : 0;
 	if ($pr_cur && !in_array($pr_cur, array_map('intval', array_column($pr_list, 'id')))) $pr_list[] = ['id' => $pr_cur, 'name' => $cashbox_d['promo_name'], 'percent' => $cashbox_d['promo_percent']];
 	if ($pr_list) { $css[] = 'promo'; $js[] = 'promo'; }
+	$body_cls = 'kfit'; // экранды толық алатын layout (berik.css ▸ kfit)
 ?>
 <? include "../block/header.php"; ?>
+	<script>
+		// kfit: іздеу өрісі мәзірге дейінгі бүкіл орынды алуы үшін мәзірдің нақты енін CSS-ке береміз
+		(function(){
+			var a = document.querySelector('.aheader .ahead'); if (!a || document.body.classList.contains('posm')) return
+			function f(){ document.documentElement.style.setProperty('--hd-w', Math.ceil(a.getBoundingClientRect().width) + 'px') }
+			f(); window.addEventListener('resize', f); window.addEventListener('load', f)
+			if (window.ResizeObserver) new ResizeObserver(f).observe(a)
+		})()
+	</script>
 
 	<div class="bl_c">
 

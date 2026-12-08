@@ -5,7 +5,7 @@
 	<? include "head.php"; ?>
 
 </head>
-<body id="body" class="body<?=(!empty($posm) ? ' posm' : '')?>">
+<body id="body" class="body<?=(!empty($posm) ? ' posm' : '')?><?=(!empty($body_cls) ? ' '.htmlspecialchars($body_cls) : '')?>">
 	<?=(!empty($user_id) && class_exists('plan', false)) ? plan::banner() : ''?>
 	
 	<? include "menu.php"; ?>
