@@ -678,3 +678,40 @@ function or_ask(o, onOk, onCancel) {
    inp.on('keydown', function(e){ if (e.key == 'Enter' && (sum || !e.shiftKey)) { e.preventDefault(); close(true) } if (e.key == 'Escape') close(false) })
    setTimeout(function(){ bg.addClass('oask_on'); inp.focus(); if (sum) inp[0].select() }, 10)
 }
+
+
+// Тізімді айналдырған сайын 30-дан жүктеу (2026-12-09). Сервер: orders/index.php ?part=K.
+// Жүктелген санды адреске (?n=) жазамыз: бет жаңарса (location.reload), тізім сол күйі қалады.
+;(function () {
+	var busy = false
+	function moreUrl(p) {
+		var u = new URL(location.href)
+		u.searchParams.delete('n')
+		u.searchParams.set('part', p)
+		return u.pathname + u.search
+	}
+	function check() {
+		var m = document.querySelector('.or_lazy')
+		if (!m || busy || !m.offsetParent) return
+		if (m.getBoundingClientRect().top > window.innerHeight + 600) return
+		busy = true
+		var next = +m.getAttribute('data-next'), step = +m.getAttribute('data-step') || 30
+		fetch(moreUrl(next), { credentials: 'same-origin', headers: { 'X-Ajx': '1' } })
+			.then(function (r) { return r.text() })
+			.then(function (html) {
+				if (!m.isConnected) return
+				var box = document.createElement('div'); box.innerHTML = html
+				var cards = box.querySelectorAll('.or_card')
+				for (var i = 0; i < cards.length; i++) { m.parentNode.insertBefore(cards[i], m); var c = $(cards[i]); c.find('.fr_price').mask('# ##0 тг', {reverse: true}); c.find('.fr_phone').mask('8 (700) 000-00-00'); if (window.or_dd) or_dd(c) }
+				var n = next + step
+				if (cards.length < step) m.remove(); else m.setAttribute('data-next', n)
+				var u = new URL(location.href); u.searchParams.set('n', n)
+				history.replaceState(history.state, '', u.pathname + u.search)
+			})
+			.catch(function () {})
+			.then(function () { busy = false; setTimeout(check, 50) })
+	}
+	document.addEventListener('scroll', check, true)
+	window.addEventListener('resize', check)
+	setInterval(check, 800) // блок ajx арқылы ауысса да
+})()

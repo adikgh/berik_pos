@@ -311,3 +311,5 @@
    display: inline-block;
    margin-right: 32px;
 }
+/* Тізімді айналдырған сайын жүктеу (2026-12-09) */
+.or_lazy { padding: 18px 0 28px; text-align: center; color: #9aa3ad; font-size: 20px; }

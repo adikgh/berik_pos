@@ -95,6 +95,13 @@
 
 
 
+	// Тізім бөлшектеп жүктеледі (2026-12-09): алдымен ?n (әдепкі 30) карточка, айналдырғанда ?part=K — K-дан бастап 30 карточка. Жалпы сома барлық тапсырыстан.
+	$or_step = 30;
+	$or_part = isset($_GET['part']) ? max(0, (int)$_GET['part']) : -1;
+	$or_from = $or_part >= 0 ? $or_part : 0;
+	$or_to = $or_part >= 0 ? $or_part + $or_step : min(600, max($or_step, (int)@$_GET['n']));
+	$or_i = -1;
+	$or_cnt = ($orders && $orders !== '') ? mysqli_num_rows($orders) : 0;
 	$allorder['total'] = 0;
 	$allorder['pay_qr'] = 0;
 	$allorder['pay_cash'] = 0;
@@ -107,7 +114,7 @@
 	$css = ['orders', 'accept'];
 	$js = ['orders', 'accept'];
 ?>
-<? include "../block/header.php"; ?>
+<? if ($or_part >= 0) ob_start(); else include "../block/header.php"; ?>
 
 	<div class="">
 
@@ -224,10 +231,11 @@
 
 			<div class="uc_u">
 
+				<? if ($or_part >= 0) ob_end_clean(); ?>
 				<? if ($orders != ''): ?>
 					<? if (mysqli_num_rows($orders) != 0): ?>
 						<? while ($buy_d = mysqli_fetch_assoc($orders)): ?>
-							<? include __DIR__."/card.php"; ?>
+							<? $or_i++; if ($or_i >= $or_from && $or_i < $or_to) include __DIR__."/card.php"; ?>
 							<?	
 								if (in_array((int)$buy_d['order_status'], [6, 10])) $allorder['total'] = $allorder['total'] + (int)@$buy_d['kept_sum']; // отказ: тек бізде қалған ақша
 								elseif ($buy_d['order_status'] != 5) {
@@ -239,8 +247,11 @@
 							?>
 
 						<? endwhile ?>
+						<? if ($or_part >= 0) exit(); ?>
+						<? if ($or_cnt > $or_to): ?><div class="or_lazy" data-next="<?=$or_to?>" data-step="<?=$or_step?>"><i class="fal fa-spinner-third fa-spin"></i></div><? endif ?>
 					<? else: ?> <div class="ds_nr"><i class="fal fa-none"></i><p><?=t::w('Day off', 'демалыс')?></p></div> <? endif ?>
 				<? else: ?> <div class="ds_nr"><i class="fal fa-none"></i><p><?=t::w('Day off', 'демалыс')?></p></div> <? endif ?>
+				<? if ($or_part >= 0) exit(); ?>
 
 			</div>
 
