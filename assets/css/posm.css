@@ -408,3 +408,8 @@ body.posm .posm_bm{ overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrol
 body.posm .posm_bm::-webkit-scrollbar{ display: none; }
 body.posm .posm_bm .bm_bar{ flex-wrap: nowrap; width: max-content; }
 body.posm .posm_bm .bm_i{ height: 40px; padding: 0 14px; font-size: 14px; }
+
+/* Категориялар: сыймаса 2 қатар, одан да көп болса 2 қатар болып көлденең сырғиды (2026-12-09) */
+body.posm .hup_rct.r2{ display: block !important; scroll-snap-type: none !important; }
+body.posm .hup_rct .r2_in{ gap: 8px; }
+body.posm .hup_rct.r2 .hup_rcti{ scroll-snap-align: none; }

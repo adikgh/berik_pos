@@ -152,6 +152,7 @@ $(document).ready(function() {
 
 
    // Санаттар қатары: сырғытылады, сыймаса ‹ › батырмалары шығады
+   if (window.rows2) rows2('.hup_rct')   // сыймаса 2 қатар, одан да көп болса көлденең жылжиды
    if (window.hscroll) hscroll('.hup_rct')
 
 

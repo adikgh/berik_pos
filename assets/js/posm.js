@@ -149,8 +149,8 @@ jQuery(function ($) {
 		})
 		// Категория каруселі: таңдалған категорияны ортаға әкеледі (бетті тігінен жылжытпай)
 		function catCenter(el, smooth) {
-			var c = el && el.parentNode; if (!c) return
-			var x = el.offsetLeft - c.offsetLeft - (c.clientWidth - el.offsetWidth) / 2
+			var c = el && $(el).closest('.hup_rct')[0]; if (!c) return
+			var x = el.getBoundingClientRect().left - c.getBoundingClientRect().left + c.scrollLeft - (c.clientWidth - el.offsetWidth) / 2
 			c.scrollTo({ left: Math.max(0, x), behavior: smooth ? 'smooth' : 'instant' })
 		}
 		catCenter($('.catalog_ubd.hup_rcti_act')[0], false)

@@ -48,6 +48,48 @@ function clcP2(e) {
 	history.go();
 }
 
+// Санаттар: бір қатарға сыймаса 2 қатарға түседі (мәтін ұзындығымен, қатарлар толтырылады),
+// 2 қатарға да сыймаса — 2 қатар болып қалып, қалғаны көлденең жылжиды (hscroll ‹ › батырмасымен)
+// Қолданылуы: rows2('.hup_rct') — hscroll-дан бұрын
+window.rows2 = function (sel) {
+   $(sel).each(function () {
+      var el = this
+      if (el._r2) return
+      el._r2 = 1
+      var inn = document.createElement('div')
+      inn.className = 'r2_in'
+      while (el.firstChild) inn.appendChild(el.firstChild)
+      el.appendChild(inn)
+      el.classList.add('r2')
+      var last = -1
+      function rows(ws, w, g) {
+         var n = 1, x = 0
+         ws.forEach(function (iw) { if (x && x + g + iw > w) { n++; x = iw } else x = x ? x + g + iw : iw })
+         return n
+      }
+      function upd(force) {
+         var cs = getComputedStyle(el), W = Math.floor(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))
+         if (W <= 0 || (W === last && force !== true)) return
+         last = W
+         var g = parseFloat(getComputedStyle(inn).columnGap) || 0, ws = []
+         for (var i = 0; i < inn.children.length; i++) { var w = inn.children[i].offsetWidth; if (w) ws.push(w + 1) }
+         var n = rows(ws, W, g), t = W
+         if (n > 2) {
+            var tot = ws.reduce(function (a, b) { return a + b }, 0) + g * (ws.length - 1)
+            t = Math.max(W, Math.ceil(tot / 2))
+            while (rows(ws, t, g) > 2) t += 4
+         }
+         inn.style.width = t > W ? t + 'px' : ''
+         el.classList.toggle('r2_two', n > 1)
+         el.classList.toggle('r2_sc', t > W)
+      }
+      if (window.ResizeObserver) new ResizeObserver(function () { upd() }).observe(el)
+      $(window).on('resize', function () { upd() })
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { upd(true) })
+      upd(true)
+   })
+}
+
 // Көлденең жылжитын қатар: саусақпен / тышқанмен сырғытады, сыймаса екі жағында ‹ › батырма шығады
 // Қолданылуы: hscroll('.hup_rct')
 window.hscroll = function (sel) {

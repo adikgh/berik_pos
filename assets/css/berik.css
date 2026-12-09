@@ -1876,3 +1876,11 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 @media (min-width: 769px) and (max-width: 1024px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .5); } }
 @media (min-width: 1025px) and (max-width: 1366px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .1009 + 396px); } }
 @media (min-width: 1367px) and (max-width: 1919px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .2289 + 227px); } }
+
+/* Санаттар: сыймаса 2 қатар, 2 қатарға да сыймаса көлденең жылжиды (fun.js rows2, 2026-12-09) */
+.hup_rct.r2{ display: block; }
+.hup_rct .r2_in{ display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-width: 100%; }
+.hup_rct .r2_in .hup_rcti{ margin: 0; }
+@media (min-width: 769px){
+	.hup_rct.r2_two .hup_rcti{ height: 46px; }
+}
