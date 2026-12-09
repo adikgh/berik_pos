@@ -1785,7 +1785,8 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 	body.kfit:not(.posm){
 		--kp: clamp(8px, 1vw, 16px);                 /* экран шеті мен блоктар арасы */
 		--kh: 66px;                                  /* жоғарғы қатар биіктігі */
-		--cart-w: clamp(340px, 36vw, 620px);         /* себет ені */
+		--cw: calc(100vw - var(--kp) * 3);           /* мәзір + себет алатын ен */
+		--cart-w: calc(var(--cw) * .35);              /* себет ені: 1920px+ мәзір 65% / себет 35% */
 		height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
 	}
 	body.kfit:not(.posm) .app{ height: 100%; min-height: 0; }
@@ -1827,7 +1828,7 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 	}
 	body.kfit:not(.posm) .hup_r{ border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
 	/* Тауар бағандары ендікке қарай өзі көбейіп-азаяды */
-	body.kfit:not(.posm) .hup_rcb{ grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 11.5vw, 230px), 1fr)); }
+	body.kfit:not(.posm) .hup_rcb{ grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 11.5vw, 230px), 1fr)); }
 
 	/* Себет: экран биіктігіне толық, тек тізімі айналады */
 	body.kfit:not(.posm) .cash_bl1{ position: relative; top: auto; flex: 0 0 var(--cart-w); width: var(--cart-w); height: auto; align-self: stretch; }
@@ -1870,3 +1871,8 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 	body.kfit:not(.posm) .cash_bl1 .uc_uc .uc_uilf2{ grid-column: 2; grid-row: 1 / span 2; }
 	body.kfit:not(.posm) .cash_bl1 .uc_uh .uc_uil{ display: none; }
 }
+
+/* Мәзір / себет бөлінісі (Айдос, 2026-12-09): 800–1024px 50/50, 1366px 60/40, 1920px+ 65/35, араларында бірқалыпты ауысады */
+@media (min-width: 769px) and (max-width: 1024px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .5); } }
+@media (min-width: 1025px) and (max-width: 1366px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .1009 + 396px); } }
+@media (min-width: 1367px) and (max-width: 1919px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .2289 + 227px); } }
