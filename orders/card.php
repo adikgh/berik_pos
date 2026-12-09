@@ -169,7 +169,7 @@
 										<div class="uc_uil2_trc">
 											<div class="uc_uil2_trt">
 												<div class="uc_uil2_trt1"><?=t::w('Prepayment', 'Предоплата')?></div>
-												<div class="uc_uil2_trt2">-</div>
+												<div class="uc_uil2_trt2"></div>
 												<div class="uc_uil2_trt3 fr_price"><?=$pre_sum?></div>
 											</div>
 											<div class="uc_uil2_trt">
