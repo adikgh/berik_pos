@@ -522,8 +522,8 @@
          $ch = curl_init();
          curl_setopt($ch, CURLOPT_URL, $url);
          curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
-         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+         curl_setopt($ch, CURLOPT_TIMEOUT, 6);
          curl_setopt($ch, CURLOPT_POST, true);
          curl_setopt($ch, CURLOPT_POSTFIELDS, [
             'chat_id'    => $chat_id,
