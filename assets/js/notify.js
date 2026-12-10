@@ -270,7 +270,10 @@ $(document).ready(function() {
 		})
 	}
 	poll()
-	setInterval(poll, EVERY)
+	// Қойынды жасырын болса (басқа қойынды/терезе ашық) 30 секундта бір рет қана сұраймыз, көрінгенде бірден (хостинг лимиті, 2026-12-10)
+	var skip = 0
+	setInterval(function() { if (document.hidden && ++skip % 3) return; skip = 0; poll() }, EVERY)
+	$(document).on('visibilitychange', function() { if (!document.hidden) poll() })
 
 	// Басқа қойындыда ашылса, мұнда да дыбыс тоқтайды
 	$(window).on('storage', function(e) {

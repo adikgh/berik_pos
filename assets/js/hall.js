@@ -131,6 +131,6 @@
 	document.addEventListener('keydown', function (e) { if (e.key == 'Escape' && !sheet.hidden) closeSheet() })
 
 	load()
-	setInterval(load, 10000)
+	setInterval(function () { if (!document.hidden) load() }, 10000) // жасырын қойындыда сұрамайды (хостинг лимиті, 2026-12-10)
 	document.addEventListener('visibilitychange', function () { if (!document.hidden) load() })
 })()

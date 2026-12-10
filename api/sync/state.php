@@ -46,7 +46,27 @@
 		}
 		return $orders;
 	}
-	$orders = order_items("SELECT * FROM retail_orders WHERE $w ORDER BY id");
+
+	// 2026-12-10 (хостинг процесс/I/O лимиті): программа бұл бетті әр 20-60 секунд сайын шақырады. Бұрын әр шақыруда
+	// 2 күннің барлық заказы тауарларымен және тарихымен (әр заказға 2-3 сұрау) жиналып, тек соңында хэш салыстырылатын.
+	// Енді алдымен арзан қолтаңба (3-4 агрегат сұрау) есептеледі: касса жіберген хэшпен бірдей болса, ауыр жинау жүрмейді.
+	function sig_crc($table, $alias = '') {
+		$c = array_keys(cols($table)); if (!$c) return "''";
+		$a = $alias ? $alias.'.' : '';
+		return "CRC32(CONCAT_WS('|', ".implode(', ', array_map(function ($x) use ($a) { return "IFNULL($a`$x`, '~')"; }, $c))."))";
+	}
+	$sg = [];
+	$sg[] = row("SELECT COUNT(*) n, IFNULL(MAX(id), 0) m, IFNULL(SUM(".sig_crc('retail_orders')."), 0) s, IFNULL(BIT_XOR(".sig_crc('retail_orders')."), 0) x FROM retail_orders WHERE $w");
+	$sg[] = row("SELECT COUNT(*) n, IFNULL(MAX(p.id), 0) m, IFNULL(SUM(".sig_crc('retail_orders_products', 'p')."), 0) s, IFNULL(BIT_XOR(".sig_crc('retail_orders_products', 'p')."), 0) x
+		FROM retail_orders_products p JOIN retail_orders o ON o.id = p.order_id WHERE ".preg_replace('/\b(company_id|branch_id|paid|ins_dt|order_status)\b/', 'o.$1', $w));
+	if (table_exists('retail_orders_log'))
+		$sg[] = row("SELECT COUNT(*) n, IFNULL(MAX(l.id), 0) m, SUM(l.offline_uuid IS NULL) u FROM retail_orders_log l JOIN retail_orders o ON o.id = l.order_id WHERE ".preg_replace('/\b(company_id|branch_id|paid|ins_dt|order_status)\b/', 'o.$1', $w));
+	if (table_exists('retail_shifts') && has_col('retail_shifts', 'company_id'))
+		$sg[] = row("SELECT COUNT(*) n, IFNULL(SUM(".sig_crc('retail_shifts', 't')."), 0) s FROM (SELECT * FROM retail_shifts WHERE company_id = '$company' AND branch_id = '$branch' ORDER BY id DESC LIMIT 10) t");
+	$sig = 's2:'.md5(json_encode($sg));
+	$cheap_same = @$b['hash'] === $sig;
+
+	$orders = $cheap_same ? [] : order_items("SELECT * FROM retail_orders WHERE $w ORDER BY id");
 
 	// Тарих: before_id-ден ескі заказдар (жоғарыдағы терезеге кірмегендері), 300-ден
 	$history = []; $hist_next = 0;
@@ -64,7 +84,7 @@
 
 	// Сменалар: соңғы 10 жабылған (смена есебі «соңғы жабылған сменадан бері» есептеледі)
 	$shifts = [];
-	if (table_exists('retail_shifts') && has_col('retail_shifts', 'company_id')) {
+	if (!$cheap_same && table_exists('retail_shifts') && has_col('retail_shifts', 'company_id')) {
 		$ids = [];
 		foreach (rows("SELECT id FROM retail_shifts WHERE company_id = '$company' AND branch_id = '$branch' ORDER BY id DESC LIMIT 10") as $r) $ids[] = (int)$r['id'];
 		if ($ids) {
@@ -85,8 +105,8 @@
 		$num = ['num' => ['s' => $ns, 'max' => (int)@row("SELECT max(number) n FROM retail_orders WHERE company_id = '$company' AND ins_dt >= '$ns' AND ins_dt < '$ne'")['n']]];
 	}
 
-	// Өзгеріс болмаса, деректі қайта жібермейміз
-	$hash = md5(json_encode([$orders, $shifts]));
+	// Өзгеріс болмаса, деректі қайта жібермейміз. Хэш — жоғарыдағы арзан қолтаңба (касса оны келесі шақыруда қайтарады)
+	$hash = $sig;
 	$hist = (isset($b['before_id']) ? ['history' => $history, 'hist_next' => $hist_next] : []) + $num;
-	if (@$b['hash'] === $hash) out(['ok' => true, 'same' => true, 'hash' => $hash] + $hist);
+	if ($cheap_same) out(['ok' => true, 'same' => true, 'hash' => $hash] + $hist);
 	out(['ok' => true, 'hash' => $hash, 'time' => date('Y-m-d H:i:s'), 'from' => $from, 'orders' => $orders, 'shifts' => $shifts] + $hist);

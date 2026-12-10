@@ -59,6 +59,8 @@
 		$b = row("SELECT id FROM company_branch WHERE id = '".(int)$d['branch_id']."' AND company_id = '".(int)$d['company_id']."'");
 		if (!$b) fail('branch_not_found', 403);
 		$ver = substr(preg_replace('/[^0-9.]/', '', (string)@$_SERVER['HTTP_X_APP_VER']), 0, 20);
+		// last_dt минутына бір рет қана жазылады (программа әр 20 секунд шақырады — артық жазу I/O лимитін жейді, 2026-12-10)
+		if (strtotime((string)@$d['last_dt']) < time() - 60 || ($ver && $ver !== (string)@$d['ver']))
 		db::query("UPDATE company_device SET last_dt = '".date('Y-m-d H:i:s')."', last_ip = ".sqlv(substr((string)@$_SERVER['REMOTE_ADDR'], 0, 45)).($ver ? ", ver = '$ver'" : '')." WHERE id = '".(int)$d['id']."'");
 		return $d;
 	}
