@@ -97,8 +97,13 @@ $(document).ready(function() {
 
 
    // cashbox_search
+   // Бір уақытта тек бір сұрау (2026-12-10: бір касса минутына 320 сұрау жіберіп, хостинг процесс лимитіне 130 рет жеткен).
+   // Сұрау жүріп жатқанда басылса, соңғы басылған санат қана кейін жүктеледі.
+   var catBusy = false, catNext = null
    $('.catalog_ubd').on('click', function() {
       btn = $(this)
+      if (catBusy) { catNext = btn; return }
+      catBusy = true
 
       $.ajax({
          url: "/cashbox/product_ct.php?catalog",
@@ -118,7 +123,11 @@ $(document).ready(function() {
             var hr = document.querySelector('.hup_rcb'); if (hr) hr.style.setProperty('--cc', btn.css('background-color'))   // тауар плиткалары санат түсімен
          },
          beforeSend: function(){ },
-         error: function(data){ }
+         error: function(data){ },
+         complete: function(){
+            catBusy = false
+            if (catNext) { var nx = catNext; catNext = null; if (!nx.is(btn) || !nx.hasClass('hup_rcti_act')) setTimeout(function(){ nx.trigger('click') }, 150) }
+         }
       })
    })
 
