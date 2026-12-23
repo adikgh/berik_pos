@@ -1782,11 +1782,13 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
    Тек касса беті (body.kfit), планшеттен үлкен монитор мен Windows бағдарламасына дейін, кез келген zoom-да.
    Бет өзі айналмайды: тауарлар мен себет өз ішінде айналады. Телефон нұсқасына (body.posm) тимейді. */
 @media (min-width: 769px){
-	body.kfit:not(.posm){
+	body.kwide:not(.posm){
 		--kp: clamp(8px, 1vw, 16px);                 /* экран шеті мен блоктар арасы */
 		--kh: 66px;                                  /* жоғарғы қатар биіктігі */
 		--cw: calc(100vw - var(--kp) * 3);           /* мәзір + себет алатын ен */
 		--cart-w: calc(var(--cw) * .35);              /* себет ені: 1920px+ мәзір 65% / себет 35% */
+	}
+	body.kfit:not(.posm){
 		height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
 	}
 	body.kfit:not(.posm) .app{ height: 100%; min-height: 0; }
@@ -1794,13 +1796,13 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 	body.kfit:not(.posm) .app > .bl_c{ height: 100%; }
 
 	/* Жоғарғы қатар: мәзір себеттің дәл үстінде, сол еніне созылады */
-	body.kfit:not(.posm) .aheader{ top: var(--kp); height: var(--kh); }
-	body.kfit:not(.posm) .ahead{ min-width: var(--cart-w); }
-	body.kfit:not(.posm) .mp_top{ flex: 1 1 auto; min-width: 0; }
-	body.kfit:not(.posm) .mp_topc{ width: 100%; height: var(--kh); }
-	body.kfit:not(.posm) .mp_topi{ flex: 1 1 auto; height: calc(var(--kh) - 10px); white-space: nowrap; }
-	body.kfit:not(.posm) .ub1_lt{ height: var(--kh); }
-	body.kfit:not(.posm) .ub1_lti{ width: calc(var(--kh) - 10px); height: calc(var(--kh) - 10px); min-height: 0; }
+	body.kwide:not(.posm) .aheader{ top: var(--kp); height: var(--kh); }
+	body.kwide:not(.posm) .ahead{ min-width: var(--cart-w); }
+	body.kwide:not(.posm) .mp_top{ flex: 1 1 auto; min-width: 0; }
+	body.kwide:not(.posm) .mp_topc{ width: 100%; height: var(--kh); }
+	body.kwide:not(.posm) .mp_topi{ flex: 1 1 0; height: calc(var(--kh) - 10px); white-space: nowrap; }   /* тең ен: белсендісінің қалың жазуы көршісін жылжытпайды */
+	body.kwide:not(.posm) .ub1_lt{ height: var(--kh); }
+	body.kwide:not(.posm) .ub1_lti{ width: calc(var(--kh) - 10px); height: calc(var(--kh) - 10px); min-height: 0; }
 
 	/* Екі баған: тауарлар қалған орынды алады, себет оң жақта */
 	body.kfit:not(.posm) .hup_bl{
@@ -1853,7 +1855,7 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 }
 /* Аласа экран (zoom 125–150%, кіші ноутбук): жоғарғы қатар ықшам */
 @media (min-width: 769px) and (max-height: 640px){
-	body.kfit:not(.posm){ --kh: 54px; --kp: 8px; }
+	body.kwide:not(.posm){ --kh: 54px; --kp: 8px; }
 	body.kfit:not(.posm) .hup_rcti{ height: 46px; }
 	body.kfit:not(.posm) .hup_rcbi{ min-height: 70px; }
 	body.kfit:not(.posm) .cash_bl1_rb{ height: 62px; min-height: 62px; }
@@ -1873,9 +1875,9 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 }
 
 /* Мәзір / себет бөлінісі (Айдос, 2026-12-09): 800–1024px 50/50, 1366px 60/40, 1920px+ 65/35, араларында бірқалыпты ауысады */
-@media (min-width: 769px) and (max-width: 1024px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .5); } }
-@media (min-width: 1025px) and (max-width: 1366px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .1009 + 396px); } }
-@media (min-width: 1367px) and (max-width: 1919px){ body.kfit:not(.posm){ --cart-w: calc(var(--cw) * .2289 + 227px); } }
+@media (min-width: 769px) and (max-width: 1024px){ body.kwide:not(.posm){ --cart-w: calc(var(--cw) * .5); } }
+@media (min-width: 1025px) and (max-width: 1366px){ body.kwide:not(.posm){ --cart-w: calc(var(--cw) * .1009 + 396px); } }
+@media (min-width: 1367px) and (max-width: 1919px){ body.kwide:not(.posm){ --cart-w: calc(var(--cw) * .2289 + 227px); } }
 
 /* Санаттар: сыймаса 2 қатар, 2 қатарға да сыймаса көлденең жылжиды (fun.js rows2, 2026-12-09) */
 .hup_rct.r2{ display: block; }
@@ -1884,3 +1886,17 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 @media (min-width: 769px){
 	.hup_rct.r2_two .hup_rcti{ height: 46px; }
 }
+
+/* ================= Барлық бет толық енде (kwide, 2026-12-23) =================
+   Мәзірі бар беттердің бәрі (block/header.php қояды): шеттері мен жоғарғы мәзірі Касса бетімен бірдей орында тұрады,
+   сондықтан бет ауысқанда ештеңе қозғалмайды. Өлшемдері (--kp, --kh, --cart-w) жоғарыдағы kfit бөлімінде. */
+@media (min-width: 769px){
+	body.kwide:not(.posm) .aheader{ width: 100vw; }   /* айналдыру жолағы мәзірді солға жылжытпайды */
+	body.kwide:not(.posm):not(.kfit) .bl_c{ max-width: none; padding-left: var(--kp); padding-right: var(--kp); }
+	/* мазмұнның оң шеті де мәзірдің оң шетімен тең: айналдыру жолағының енін шегеру */
+	body.kwide:not(.posm):not(.kfit) .app .bl_c{ padding-right: max(4px, calc(var(--kp) - (100vw - 100%))); }
+	body.kwide:not(.posm) .head_c.or_head{ margin-top: var(--kp); height: var(--kh); }
+}
+/* Өте кең монитор: тапсырыс карточкалары тым созылмайды */
+@media (min-width: 2200px){ body.kwide:not(.posm) .bl_orm .uc_u, body.kwide:not(.posm) .bl_ors .uc_u{ grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 2800px){ body.kwide:not(.posm) .bl_orm .uc_u, body.kwide:not(.posm) .bl_ors .uc_u{ grid-template-columns: repeat(5, minmax(0, 1fr)); } }
