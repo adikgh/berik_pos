@@ -161,6 +161,7 @@ $(document).ready(function() {
                if (data == 'yes') or_card_refresh(oid)
                else if (data == 'locked') { mess('Жабық тапсырысты өзгертуге болмайды'); or_card_refresh(oid) }
                else if (data == 'only_courier') { mess('Бұл статусты тек курьер қояды'); or_card_refresh(oid) }
+               else if (data == 'kitchen_first') { mess('Алдымен кухня «Дайын» деуі керек'); or_card_refresh(oid) }
                else if (data == 'unpaid') { mess('Төленбеген тапсырысты аяқтауға болмайды'); or_card_refresh(oid) }
                else if (data == 'need_reason') { mess('Отказ себебін жазыңыз'); or_card_refresh(oid) }
                else if (data == 'by_courier') { mess('Статусты курьер қойды, өзгертуге болмайды'); or_card_refresh(oid) }

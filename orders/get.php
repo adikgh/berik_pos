@@ -202,6 +202,7 @@
       if (@$old['order_type'] == 1 && (int)@$old['order_status'] == 4 && in_array($sid, [5, 10])) { echo 'done'; exit(); } // курьер аяқтаған жеткізуге отказ қойылмайды
       if ($sid == 4 && @$old['payment_method'] == 'unpaid') { echo 'unpaid'; exit(); } // төленбеген тапсырыс аяқталмайды
       if (in_array($sid, [11, 3, 4]) && @$old['order_type'] == 1 && empty($old['сourier_id'])) { echo 'no_courier'; exit(); } // жеткізуде курьерсіз Жолда/Аяқталды жоқ
+      if ($sid == 11 && in_array((int)$old['order_status'], [1, 8])) { echo 'kitchen_first'; exit(); } // кухня «Дайын» демей кезегінен шықпайды
       $reason = mb_substr(trim(strip_tags((string)@$_POST['reason'])), 0, 255);
       if (in_array($sid, [5, 10]) && $reason === '') { echo 'need_reason'; exit(); } // отказ себебі міндетті
       $rs_sql = in_array($sid, [5, 10]) ? "'".mysqli_real_escape_string(db::$connect, $reason)."'" : 'refuse_reason';
@@ -370,10 +371,10 @@
       if ((int)@$old['order_status'] == 3) { echo 'by_courier'; exit(); } // Жолда: тек курьер өзгертеді
       if (in_array((int)@$old['order_status'], [4, 5, 6, 10])) { echo 'locked'; exit(); } // жабық тапсырыс
 
-      if ($id == 'kr') $upd = db::query("UPDATE `retail_orders` SET сourier_id = null, order_status = 2, `upd_dt` = '$datetime' WHERE id = '$order_id'");
-      else $upd = db::query("UPDATE `retail_orders` SET сourier_id = '$id', order_status = 11, `upd_dt` = '$datetime' WHERE id = '$order_id'"); // Курьер тағайындалды, «Жолда»-ны курьер өзі қояды
+      if ($id == 'kr') $upd = db::query("UPDATE `retail_orders` SET сourier_id = null, order_status = IF(order_status = 11, 2, order_status), `upd_dt` = '$datetime' WHERE id = '$order_id'"); // ескі 11 → Дайын
+      else $upd = db::query("UPDATE `retail_orders` SET сourier_id = '$id', `upd_dt` = '$datetime' WHERE id = '$order_id'"); // статус ауыспайды (user 2026-12-28): кухня «Дайын» дегенше кезегінде тұрады, «Жолда»-ны курьер өзі қояды
       order_log($order_id, 'courier', @$old['сourier_id'], $id == 'kr' ? '' : $id);
-      order_log($order_id, 'status', @$old['order_status'], $id == 'kr' ? 2 : 11);
+      if ($id == 'kr' && (int)@$old['order_status'] == 11) order_log($order_id, 'status', 11, 2);
       echo 'yes';
 
       exit();
